@@ -1,0 +1,1343 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>苏州大学物理虚拟实验室 · 示波器的使用（一）</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%23163d44'/%3E%3Cpath d='M4 16 Q10 4 16 16 T28 16' fill='none' stroke='%2348e5c2' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="styles/theme.css?v=5" />
+  <link rel="stylesheet" href="styles/oscilloscope.css?v=5" />
+  <link rel="stylesheet" href="styles/instruments.css?v=5" />
+  <link rel="stylesheet" href="styles/exp2-instruments.css?v=5" />
+  <link rel="stylesheet" href="styles/catalog.css?v=10" />
+</head>
+<body class="exp-1">
+  <!-- ==================== 顶部导航栏 ==================== -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand">
+        <div class="brand-mark">SU</div>
+        <div class="brand-text">
+          <span class="brand-title">苏州大学物理虚拟实验室</span>
+          <span class="brand-sub">普通物理 36 实验总平台 · 1:1 原机仿真</span>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" id="btn-open-catalog">📚 实验大厅 (36/36)</button>
+
+      <div class="exp-selector">
+        <label for="exp-select">切换</label>
+        <select id="exp-select" aria-label="选择实验项目"></select>
+      </div>
+    </div>
+
+    <div class="topbar-center">
+      <div class="mode-switch" role="group" aria-label="练习模式切换">
+        <button class="mode-btn active" data-mode="guided">预习引导模式</button>
+        <button class="mode-btn" data-mode="free">自由练习模式</button>
+      </div>
+    </div>
+
+    <div class="topbar-right">
+      <button class="btn btn-amber" id="btn-play-all-demo" title="从第 1 步到最后一步自动慢速讲解演示整个实验">🎬 全程讲解动画</button>
+      <button class="btn" id="btn-open-principles" title="查看可抄写入实验报告的原理步骤、示例数据与PPT思考题答案">📖 报告与思考题</button>
+      <button class="btn" id="btn-toggle-cn" title="在原机英文丝印旁叠加中文功能提示">中文标注：关</button>
+      <button class="btn btn-amber exp-only-1" id="btn-random-bench">随机换题自测</button>
+      <button class="btn" id="btn-toggle-sound">音效：开</button>
+      <button class="btn" id="btn-reset-lab">重置</button>
+    </div>
+  </header>
+
+  <!-- ==================== 主工作区 ==================== -->
+  <main class="workspace">
+    <!-- 左侧：虚拟实验台 -->
+    <section class="bench-area">
+      <!-- 实时状态指示条 -->
+      <div class="bench-status-bar">
+        <div class="bench-pills">
+          <span class="status-pill" id="pill-osc"><span class="dot"></span><span class="pill-txt">示波器：关机</span></span>
+          <span class="status-pill" id="pill-wire"><span class="dot"></span><span class="pill-txt">接线：未连线</span></span>
+          <span class="status-pill" id="pill-df"><span class="dot"></span><span class="pill-txt">DF2175A：关机</span></span>
+        </div>
+        <div class="bench-quick-hint">提示：悬停任意旋钮/按键查看中文说明与当前值；支持拖动、滚轮，双击旋钮归中</div>
+      </div>
+
+      <!-- 实验注意事项实时告警条 -->
+      <div class="caution-banner" id="caution-banner" role="alert">
+        <span id="caution-text"></span>
+      </div>
+
+      <!-- 器材舞台 + 动态 SVG 电缆层 -->
+      <div class="bench-stage" id="bench-stage">
+        <svg class="cable-overlay" id="cable-overlay"></svg>
+
+        <!-- ================================================================
+             器材 1：GW INSTEK GOS-6031 读出型示波器 (1:1 严格还原原机面板布局)
+             ================================================================ -->
+        <div class="osc-chassis" id="osc-chassis">
+          <div class="osc-inner">
+            <!-- 左半区：CRT 荧光屏 + 底部铭牌条 -->
+            <div class="osc-crt-column">
+              <div class="crt-bezel">
+                <div class="crt-screen-wrap">
+                  <canvas id="crt-canvas"></canvas>
+                  <div class="crt-glass-glare"></div>
+                  <div class="crt-hint-overlay">开启光标后可直接拖动屏上虚线</div>
+                </div>
+              </div>
+
+              <div class="osc-badge-strip">
+                <div class="osc-brand-left">
+                  <span class="osc-brand-name"><span class="gw-mark">GW</span>INSTEK</span>
+                  <span class="osc-model">GOS-6031</span>
+                </div>
+                <div class="osc-spec">Oscilloscope<br />30MHz</div>
+              </div>
+            </div>
+
+            <!-- 右半区：一体化浅灰原机前面板 -->
+            <div class="osc-faceplate">
+              <!-- 第 1 窄列：POWER / TRACE ROTATION / INTEN / FOCUS / CAL / GND -->
+              <div class="osc-display-strip">
+                <div style="display:flex;flex-direction:column;align-items:center;gap:2px;">
+                  <span class="silk-power-badge">POWER</span>
+                  <div class="power-symbols"><span>▬ I</span><span>■ O</span></div>
+                  <button class="osc-power-btn" id="osc-power-btn" aria-label="POWER 电源开关" data-tip-title="POWER 电源开关" data-tip="按下开启或关闭 GW GOS-6031 示波器电源">
+                    <span class="led" id="osc-power-led"></span>
+                  </button>
+                  <span class="cn-callout">电源</span>
+                </div>
+
+                <div class="trace-rot-group">
+                  <span class="silk-xs">TRACE<br />ROTATION</span>
+                  <div class="trace-rot-screw" data-tip-title="TRACE ROTATION 迹线旋转" data-tip="出厂已校准，用于微量修正扫描线水平度"></div>
+                </div>
+
+                <div class="knob-unit knob-sm" id="knob-inten">
+                  <span class="silk">INTEN</span>
+                  <div class="knob-ring">
+                    <div class="knob-cap" data-tip-title="INTEN 亮度调节" data-tip="调节扫描线与字符亮度（上下拖动/滚轮，双击归中）">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <span class="cn-callout">亮度</span>
+                </div>
+
+                <div class="knob-unit knob-sm" id="knob-focus">
+                  <span class="silk">FOCUS</span>
+                  <div class="knob-ring">
+                    <div class="knob-cap" data-tip-title="FOCUS 聚焦调节" data-tip="调节电子束聚焦，使扫描线与字符清晰（双击归中）">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                  <span class="cn-callout">聚焦</span>
+                </div>
+
+                <div class="cal-hole-wrap">
+                  <div class="cal-lug" data-wire-port="CAL" data-tip-title="CAL 0.5Vp-p 1kHz 校准信号" data-tip="标准 0.5Vp-p 1kHz 校准方波钩环，可点击接入 CH1 自检"></div>
+                  <span class="silk-xs">CAL<br />0.5Vp-p 1kHz</span>
+                </div>
+
+                <div class="gnd-jack-row">
+                  <span class="silk-xs" style="font-size:9px;">⏚</span>
+                  <div class="gnd-jack" data-tip-title="机壳接地端 (GND)" data-tip="示波器面板公共接地端子"></div>
+                </div>
+              </div>
+
+              <!-- 第 2~5 区域：上层 (VARIABLE + CURSORS/SETUPS + TRIGGER) + 下层 (VERTICAL + HORIZONTAL) -->
+              <div class="osc-right-area">
+                <!-- ===== 上层控制区 ===== -->
+                <div class="osc-top-deck">
+                  <!-- VARIABLE 编码器旋钮 -->
+                  <div class="var-block">
+                    <div class="var-labels">
+                      <span class="silk" style="text-align:left;">VARIABLE</span>
+                      <span class="fine-pill" id="btn-cursor-fine" data-tip-title="FINE / COARSE 粗细调切换" data-tip="点击切换光标移动步进精度：粗调 (COARSE) / 细调 (FINE)">
+                        <span class="rect-led sm" id="led-fine"></span>
+                        <span>FINE/<br />COARSE</span>
+                      </span>
+                      <span class="cn-callout">光标移动</span>
+                    </div>
+                    <div class="knob-unit knob-lg" id="knob-variable">
+                      <div class="knob-ring">
+                        <div class="knob-cap" data-tip-title="VARIABLE 光标位置调节" data-tip="拖动或滚动滚轮移动当前光标 C1/C2；亦可按方向键或直接在屏上拖动虚线">
+                          <div class="knob-pointer"></div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- CURSORS / SETUPS / TEXT-ILLUM -->
+                  <div class="cursors-block">
+                    <div class="silk" style="text-align:left;padding-left:18px;">CURSORS</div>
+                    <div class="cursors-cols">
+                      <!-- Row 1 -->
+                      <div class="key-cell">
+                        <span class="silk-xs">C1-C2<br />TRK</span>
+                        <button class="gw-pill" id="btn-cursor-select" aria-label="C1-C2 光标选择" data-tip-title="C1-C2 / TRK 光标选择" data-tip="循环切换待移动光标：C1 → C2 → TRK（双光标联动）"></button>
+                        <span class="cn-callout">选光标</span>
+                      </div>
+                      <div class="key-cell">
+                        <span class="silk-xs">ΔV-ΔT-<br />1/ΔT-OFF</span>
+                        <button class="gw-pill" id="btn-cursor-mode" aria-label="光标测量模式" data-tip-title="ΔV-ΔT-1/ΔT-OFF 光标功能" data-tip="循环切换光标测量模式：OFF → ΔV → ΔT → 1/ΔT"></button>
+                        <span class="cn-callout">测ΔV/ΔT</span>
+                      </div>
+                      <div class="key-cell">
+                        <span class="silk-xs">TEXT/<br />ILLUM</span>
+                        <button class="gw-pill" id="btn-text-illum" aria-label="TEXT/ILLUM" data-tip-title="TEXT / ILLUM 屏幕字符开关" data-tip="切换荧光屏上测量读数与参数字符显示"></button>
+                      </div>
+
+                      <!-- Row 2 -->
+                      <div class="key-cell">
+                        <span class="silk-xs">SAVE</span>
+                        <button class="gw-pill" id="btn-setup-save" aria-label="SAVE" data-tip-title="SAVE 存储设置" data-tip="保存当前面板旋钮状态至 MEM 1"></button>
+                      </div>
+                      <div class="key-cell">
+                        <span class="silk-xs">RECALL</span>
+                        <button class="gw-pill" id="btn-setup-recall" aria-label="RECALL" data-tip-title="RECALL 读取设置" data-tip="恢复先前保存的 MEM 1 参数"></button>
+                      </div>
+                      <div class="key-cell">
+                        <span class="silk-xs">TV</span>
+                        <button class="gw-pill" id="btn-trig-tv" aria-label="TV" data-tip-title="TV 电视同步触发" data-tip="本实验不使用 TV 同步，保持关闭即可"></button>
+                      </div>
+                    </div>
+                    <div class="setups-footer">
+                      <span class="silk-xs" style="letter-spacing:0.6px;">◄ MEM 0~9 ► &nbsp; SETUPS</span>
+                    </div>
+                  </div>
+
+                  <!-- TRIGGER 触发控制区 (原机细框线) -->
+                  <div class="trig-block">
+                    <div class="trig-bracket-top"><span>TRIGGER</span></div>
+
+                    <!-- 左列：ATD/NML + SOURCE + SLOPE / COUPLING (原机 2×2 精确对齐) -->
+                    <div class="trig-left-col">
+                      <div class="key-cell">
+                        <div class="dual-leds">
+                          <span class="rect-led sm" id="led-trig-auto" title="AUTO 自动扫描"></span>
+                          <span class="rect-led sm" id="led-trig-norm" title="NORM 常态扫描"></span>
+                        </div>
+                        <button class="gw-pill" id="btn-trig-mode" aria-label="AUTO/NORM 触发模式" data-tip-title="AUTO / NORM 触发扫描模式" data-tip="切换 AUTO（自动扫描）或 NORM（仅触发时扫描）"></button>
+                        <span class="cn-callout">自动/常态</span>
+                      </div>
+
+                      <div class="key-cell">
+                        <span class="silk-xs">SOURCE</span>
+                        <button class="gw-pill" id="btn-trig-source" aria-label="SOURCE 触发源" data-tip-title="SOURCE 触发信号源选择" data-tip="依次切换 CH1 / CH2 / LINE / EXT（测 CH1 信号时须选 CH1）"></button>
+                        <span class="cn-callout">触发源</span>
+                      </div>
+
+                      <div class="trig-pair-row">
+                        <div class="key-cell">
+                          <span class="silk-xs">SLOPE</span>
+                          <button class="gw-pill" id="btn-trig-slope" aria-label="SLOPE 触发沿" data-tip-title="SLOPE 触发斜率" data-tip="切换上升沿 (∫) 或下降沿 (ʅ) 触发"></button>
+                        </div>
+                        <div class="key-cell">
+                          <span class="silk-xs">COUPLING</span>
+                          <button class="gw-pill" id="btn-trig-coupling" aria-label="COUPLING 触发耦合" data-tip-title="COUPLING 触发耦合选择" data-tip="切换 AC / DC / HF REJ / LF REJ 触发耦合"></button>
+                          <span class="cn-callout">触发耦合</span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <!-- 右列：TRIG'D 绿灯 + LEVEL 旋钮 + HOLDOFF 旋钮 -->
+                    <div class="trig-right-col">
+                      <div class="knob-unit knob-sm" id="knob-trig-level">
+                        <span class="rect-led" id="led-trigd" style="margin-bottom:2px;" title="TRIG'D 触发同步指示灯"></span>
+                        <span class="silk">LEVEL</span>
+                        <div class="knob-ring">
+                          <div class="knob-cap" data-tip-title="LEVEL 触发电平调节" data-tip="调节触发阈值使波形稳定同步，TRIG'D 绿灯亮起（双击归中）">
+                            <div class="knob-pointer"></div>
+                          </div>
+                        </div>
+                        <span class="cn-callout">触发电平</span>
+                      </div>
+
+                      <div class="knob-unit knob-xs" id="knob-trig-holdoff">
+                        <span class="silk-xs">HOLDOFF</span>
+                        <div class="knob-ring">
+                          <div class="knob-cap" data-tip-title="HOLDOFF 释抑时间" data-tip="扫描释抑调节，常规实验置 MIN 即可">
+                            <div class="knob-pointer"></div>
+                          </div>
+                        </div>
+                        <div class="knob-endpoints"><span>MIN</span><span></span></div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ===== 下层控制区：VERTICAL (CH1 + CH2) + HORIZONTAL ===== -->
+                <div class="osc-bottom-deck">
+                  <!-- VERTICAL 垂直系统 -->
+                  <div class="vert-frame">
+                    <div class="section-bracket"><span>VERTICAL</span></div>
+                    <div class="vert-cols">
+                      <!-- CH1 列 -->
+                      <div class="ch-col ch1-col">
+                        <!-- 左侧 4 颗竖排橡胶药丸键 -->
+                        <div class="ch-btn-stack">
+                          <div class="key-cell">
+                            <span class="rect-led" id="led-ch1"></span>
+                            <button class="gw-pill" id="btn-ch1-on" aria-label="CH1 开关" data-tip-title="CH1 通道开/关" data-tip="开启或关闭通道 1 显示（上方绿灯同步亮灭）"></button>
+                            <span class="cn-callout">CH1开关</span>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">ALT/CHOP</span>
+                            <button class="gw-pill" id="btn-alt-chop" aria-label="ALT/CHOP" data-tip-title="ALT / CHOP 双踪显示模式" data-tip="交替扫描 (ALT) / 断续扫描 (CHOP) 切换"></button>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">AC/DC</span>
+                            <button class="gw-pill" id="btn-ch1-acdc" aria-label="CH1 AC/DC" data-tip-title="CH1 AC/DC 耦合切换" data-tip="AC 交流耦合 (~) / DC 直流耦合 (=)，测 S4 直流电压时须切为 DC"></button>
+                            <span class="cn-callout">交/直流</span>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">GND</span>
+                            <button class="gw-pill" id="btn-ch1-gnd" aria-label="CH1 GND" data-tip-title="CH1 GND 内部接地" data-tip="输入端接地以校准 0V 地电位基线（测 S4 直流时用于定位光标 1）"></button>
+                            <span class="silk-xs silk-clickable" id="btn-ch1-px10" data-tip-title="Px10 探头衰减" data-tip="点击切换 ×1 / ×10 衰减读数（本实验保持默认 ×1）">Px10<br />PUSH LONG</span>
+                            <span class="cn-callout">接地</span>
+                          </div>
+                        </div>
+
+                        <!-- 右侧 POSITION + VOLTS/DIV + CH1 X BNC -->
+                        <div class="ch-knob-stack">
+                          <div class="knob-unit knob-sm" id="knob-ch1-pos">
+                            <span class="silk">POSITION</span>
+                            <div class="pos-row">
+                              <div class="pos-arrows-v"><span>▲</span><span>▼</span></div>
+                              <div class="knob-ring">
+                                <div class="knob-cap" data-tip-title="CH1 垂直位移 (POSITION)" data-tip="上下平移 CH1 波形位置（双击快速归中到 0 格）">
+                                  <div class="knob-pointer"></div>
+                                </div>
+                              </div>
+                            </div>
+                            <span class="cn-callout">垂直位移</span>
+                          </div>
+
+                          <div class="knob-unit knob-lg" id="knob-ch1-volts">
+                            <div class="volts-header-row">
+                              <span class="silk">VOLTS/DIV</span>
+                              <div class="led-pill-row">
+                                <span class="silk-xs">①</span>
+                                <span class="rect-led sm" id="led-ch1-var"></span>
+                              </div>
+                            </div>
+                            <div class="knob-ring">
+                              <div class="knob-cap" data-tip-title="CH1 电压灵敏度 (VOLTS/DIV)" data-tip="14 档调节 (20V ~ 1mV)，顺时针减小每格电压以放大波形幅度">
+                                <div class="knob-pointer"></div>
+                              </div>
+                            </div>
+                            <div class="knob-endpoints"><span>20V</span><span>1mV</span></div>
+                            <span class="cn-callout">电压灵敏度</span>
+                          </div>
+
+                          <div class="bnc-row">
+                            <div class="cat-warn">
+                              <span class="cat-tri">⚠</span>
+                              <span>300V CAT II</span>
+                              <span>MAX 400Vpk</span>
+                            </div>
+                            <div class="bnc-wrap">
+                              <span class="silk-xs">CH1 <span class="silk-badge-dark">X</span></span>
+                              <span class="silk-xs" style="font-size:5.5px;">1MΩ//25pF</span>
+                              <div class="bnc-jack" data-wire-port="ch1" data-tip-title="CH1 X 输入端口 (BNC)" data-tip="点击此端口再点击信号源 S1/S4 即可手动接线；再次点击可拔线"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- CH2 列 (严格镜像还原) -->
+                      <div class="ch-col">
+                        <div class="ch-btn-stack">
+                          <div class="key-cell">
+                            <span class="rect-led" id="led-ch2"></span>
+                            <button class="gw-pill" id="btn-ch2-on" aria-label="CH2 开关" data-tip-title="CH2 通道开/关" data-tip="开启或关闭通道 2（本实验主要使用 CH1）"></button>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">ADD</span>
+                            <button class="gw-pill" id="btn-ch2-add" aria-label="ADD" data-tip-title="ADD 通道叠加" data-tip="显示 CH1 + CH2 合成波形"></button>
+                            <span class="silk-xs silk-clickable" id="btn-ch2-inv" data-tip-title="INV 通道 2 反相" data-tip="点击切换 CH2 波形反相">INV</span>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">AC/DC</span>
+                            <button class="gw-pill" id="btn-ch2-acdc" aria-label="CH2 AC/DC" data-tip-title="CH2 AC/DC 耦合切换" data-tip="切换 CH2 交流 / 直流耦合"></button>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">GND</span>
+                            <button class="gw-pill" id="btn-ch2-gnd" aria-label="CH2 GND" data-tip-title="CH2 GND 接地" data-tip="CH2 输入端内部接地"></button>
+                            <span class="silk-xs silk-clickable" id="btn-ch2-px10" data-tip-title="CH2 Px10" data-tip="CH2 ×10 衰减读数">Px10</span>
+                          </div>
+                        </div>
+
+                        <div class="ch-knob-stack">
+                          <div class="knob-unit knob-sm" id="knob-ch2-pos">
+                            <span class="silk">POSITION</span>
+                            <div class="pos-row">
+                              <div class="pos-arrows-v"><span>▲</span><span>▼</span></div>
+                              <div class="knob-ring">
+                                <div class="knob-cap" data-tip-title="CH2 垂直位移 (POSITION)" data-tip="上下平移 CH2 扫描线（双击归中）">
+                                  <div class="knob-pointer"></div>
+                                </div>
+                              </div>
+                              <span class="silk-badge-dark">Y</span>
+                            </div>
+                          </div>
+
+                          <div class="knob-unit knob-lg" id="knob-ch2-volts">
+                            <div class="volts-header-row">
+                              <span class="silk">VOLTS/DIV</span>
+                              <div class="led-pill-row">
+                                <span class="silk-xs">①</span>
+                                <span class="rect-led sm" id="led-ch2-var"></span>
+                              </div>
+                            </div>
+                            <div class="knob-ring">
+                              <div class="knob-cap" data-tip-title="CH2 电压灵敏度 (VOLTS/DIV)" data-tip="14 档调节 (20V ~ 1mV)">
+                                <div class="knob-pointer"></div>
+                              </div>
+                            </div>
+                            <div class="knob-endpoints"><span>20V</span><span>1mV</span></div>
+                          </div>
+
+                          <div class="bnc-row">
+                            <div class="cat-warn">
+                              <span class="cat-tri">⚠</span>
+                              <span>300V CAT II</span>
+                              <span>MAX 400Vpk</span>
+                            </div>
+                            <div class="bnc-wrap">
+                              <span class="silk-xs">CH2 <span class="silk-badge-dark">Y</span></span>
+                              <span class="silk-xs" style="font-size:5.5px;">1MΩ//25pF</span>
+                              <div class="bnc-jack" data-wire-port="ch2" data-tip-title="CH2 Y 输入端口 (BNC)" data-tip="可连接第二路信号进行双踪或 X-Y 李萨如演示"></div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- HORIZONTAL 水平系统 -->
+                  <div class="horiz-frame">
+                    <div class="section-bracket"><span>HORIZONTAL</span></div>
+                    <div class="horiz-col">
+                      <!-- 左侧 MAG / x5-10-20 / X1-MAG / X-Y 4颗药丸键 -->
+                      <div class="ch-btn-stack">
+                        <div class="mag-outline-box">
+                          <div class="key-cell">
+                            <span class="silk-xs">MAG</span>
+                            <span class="rect-led sm" id="led-mag"></span>
+                            <button class="gw-pill" id="btn-horiz-mag" aria-label="MAG 水平扩展" data-tip-title="MAG 水平扩展开关" data-tip="开启水平时间轴扩展放大"></button>
+                          </div>
+                          <div class="key-cell">
+                            <span class="silk-xs">x5-10-20</span>
+                            <button class="gw-pill" id="btn-horiz-mag-step" aria-label="MAG 倍率" data-tip-title="×5 / ×10 / ×20 扩展倍率" data-tip="切换水平扩展倍率"></button>
+                          </div>
+                        </div>
+
+                        <div class="key-cell">
+                          <span class="silk-xs">X1/<br />MAG</span>
+                          <button class="gw-pill" id="btn-horiz-x1mag" aria-label="X1/MAG" data-tip-title="X1 / MAG 快速切换" data-tip="快速切换常规扫描与扩展扫描"></button>
+                        </div>
+
+                        <div class="key-cell">
+                          <span class="silk-badge-dark">X-Y</span>
+                          <button class="gw-pill" id="btn-horiz-xy" aria-label="X-Y 显示切换" data-tip-title="X-Y 扫描/李萨如模式切换" data-tip="切换时间扫描显示 / X-Y 模式（无信号高亮度静止光点易烧伤荧光屏）"></button>
+                          <span class="cn-callout">X-Y模式</span>
+                        </div>
+                      </div>
+
+                      <!-- 右侧 POSITION + TIME/DIV + EXT TRIG BNC -->
+                      <div class="ch-knob-stack">
+                        <div class="knob-unit knob-sm" id="knob-horiz-pos">
+                          <div class="pos-arrows-h"><span>◄</span><span class="silk">POSITION</span><span>►</span></div>
+                          <div class="knob-ring">
+                            <div class="knob-cap" data-tip-title="HORIZONTAL POSITION 水平位移" data-tip="左右平移波形位置（双击归中）">
+                              <div class="knob-pointer"></div>
+                            </div>
+                          </div>
+                          <span class="cn-callout">水平位移</span>
+                        </div>
+
+                        <div class="knob-unit knob-lg" id="knob-time-div">
+                          <div class="volts-header-row">
+                            <span class="silk">TIME/DIV</span>
+                            <div class="led-pill-row">
+                              <span class="silk-xs">①</span>
+                              <span class="rect-led sm" id="led-time-var"></span>
+                            </div>
+                          </div>
+                          <div class="knob-ring">
+                            <div class="knob-cap" data-tip-title="TIME/DIV 扫描时间调节" data-tip="20 档调节 (0.5s ~ 0.2μs)，测 50Hz S1 信号推荐 5ms/div">
+                              <div class="knob-pointer"></div>
+                            </div>
+                          </div>
+                          <div class="knob-endpoints"><span>0.5s</span><span>0.2μs</span></div>
+                          <span class="cn-callout">扫描时间</span>
+                        </div>
+
+                        <div class="bnc-row">
+                          <div class="cat-warn">
+                            <span class="cat-tri">⚠</span>
+                            <span>300V CAT II</span>
+                            <span>MAX 400Vpk</span>
+                          </div>
+                          <div class="bnc-wrap">
+                            <span class="silk-xs">EXT TRIG</span>
+                            <span class="silk-xs" style="font-size:5.5px;">1MΩ//25pF</span>
+                            <div class="bnc-jack" data-tip-title="EXT TRIG 外触发输入" data-tip="外触发信号接口（本实验使用内触发 CH1）"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             实验一专属配套器材：交直流信号源 + DF2175A 有效值电压表
+             ================================================================ -->
+        <div class="lower-instruments exp-only-1">
+          <!-- 左侧列：交直流信号源实物盒 + 独立接线辅助条 -->
+          <div class="sig-column">
+            <div class="sig-chassis">
+              <div class="sig-asset-bar">
+                <span class="asset-sticker">交直流信号源 · 苏州大学</span>
+                <span class="sig-bench-tag" id="sig-bench-tag">实验台：课件标准参数</span>
+              </div>
+
+              <div class="sig-faceplate">
+                <div class="sig-title-row">
+                  <span class="sig-title">交直流信号源</span>
+                </div>
+
+                <div class="sig-main-row">
+                  <div class="sig-terminals">
+                    <div class="binding-post-unit">
+                      <span class="post-label">S1</span>
+                      <div class="binding-post red" data-wire-port="S1" data-tip-title="S1 交流信号输出端 (红)" data-tip="本实验待测交流正弦波输出（点击接线）"></div>
+                      <span class="cn-callout">交流输出</span>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label">S2</span>
+                      <div class="binding-post red" data-wire-port="S2" data-tip-title="S2 交流信号输出端 (红)" data-tip="1 kHz 辅助交流信号"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label">GND</span>
+                      <div class="binding-post black" data-wire-port="GND" data-tip-title="GND 公共地端 (黑)" data-tip="点击可通断黑色接地夹，体验接地不良失真"></div>
+                      <span class="cn-callout">公共地</span>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label">S3</span>
+                      <div class="binding-post red" data-wire-port="S3" data-tip-title="S3 交流信号输出端 (红)" data-tip="250 Hz 辅助交流信号"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label">S4</span>
+                      <div class="binding-post red" data-wire-port="S4" data-tip-title="S4 直流电压输出端 (红)" data-tip="本实验待测直流稳定电压输出（点击接线）"></div>
+                      <span class="cn-callout">直流输出</span>
+                    </div>
+                  </div>
+
+                  <div class="sig-power-col">
+                    <div class="sig-lamp" id="sig-power-lamp"></div>
+                    <span class="sig-on-txt">ON</span>
+                    <button class="toggle-switch" id="sig-power-switch" aria-label="信号源电源开关" data-tip-title="电源拨动开关" data-tip="向上拨至 ON 接通信号源电源（上方红色指示灯亮）">
+                      <div class="toggle-bat"></div>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="sig-footer-text">
+                  <span>苏州大学 &nbsp;东吴新技术开发公司</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- 独立于器材外壳的桌面快捷接线辅助栏 -->
+            <div class="wiring-dock">
+              <div class="wiring-dock-title">
+                <span>🔌 桌面测试线快捷插拔（也可直接点击仪器端口手动接线）</span>
+                <button class="wire-chip" data-wire-preset="clear">拔除全部连线</button>
+              </div>
+              <div class="wiring-presets">
+                <button class="wire-chip" id="wire-s1-ch1" data-wire-preset="s1-ch1">S1 → CH1（测交流波形）</button>
+                <button class="wire-chip" id="wire-s4-ch1" data-wire-preset="s4-ch1">S4 → CH1（测直流电压）</button>
+                <button class="wire-chip" id="wire-s1-df" data-wire-preset="s1-df">S1 → DF2175A（测有效值）</button>
+                <button class="wire-chip" id="wire-cal-ch1" data-wire-preset="cal-ch1">CAL → CH1（校准方波）</button>
+                <button class="wire-chip fault-btn" id="wire-fault-gnd" title="模拟课件注意事项2：接地不良">⚠ 松开接地夹</button>
+                <button class="wire-chip fault-btn" id="wire-fault-rev" title="模拟课件注意事项1：正负极反接">⚠ 演示反接</button>
+              </div>
+              <div class="wire-status-line" id="wire-status-line"></div>
+            </div>
+          </div>
+
+          <!-- 右侧列：1:1 竖置原机 DF2175A AC MILLIVOLTMETER -->
+          <div class="df-chassis">
+            <div class="df-top-strip">
+              <span class="df-model">DF2175A</span>
+              <span class="df-sub">AC MILLIVOLTMETER</span>
+            </div>
+
+            <!-- 深黑凹槽模拟表头 + 底部机械调零旋钮 -->
+            <div class="df-meter-frame">
+              <div class="df-canvas-wrap" id="df-canvas-wrap" data-tip-title="点击放大表盘精密读数" data-tip="内置 0–10 / 0–3 双刻度、红 dB 刻度与镜面防视差弧；点击放大读数">
+                <canvas id="df-meter-canvas"></canvas>
+                <span class="df-overload-tag" id="df-overload-tag">OVERLOAD 超量程!</span>
+                <span class="df-zoom-badge">🔍 点击放大</span>
+              </div>
+              <div class="df-zero-screw" title="机械调零螺钉"></div>
+            </div>
+
+            <div class="df-mid-name">DF2175A &nbsp; AC MILLIVOLTMETER</div>
+
+            <!-- 原机横向 12 档电压 / dB 对应条 -->
+            <div class="df-range-strip" id="df-range-strip"></div>
+
+            <!-- 下半区：中央环绕式 12 档 RANGE 大旋钮 + 左下红 POWER 键 + 右下 BNC INPUT -->
+            <div class="df-lower-panel">
+              <div class="df-radial-dial" id="df-radial-dial">
+                <!-- 12 radial labels injected dynamically by df2175a.js -->
+                <div class="knob-unit knob-df" id="knob-df-range">
+                  <div class="knob-ring">
+                    <div class="knob-cap" data-tip-title="RANGE 量程选择旋钮" data-tip="开机自动在最右 300V 档；向左（逆时针）旋转或直接点击外圈量程，使指针超过满刻度 1/2">
+                      <div class="knob-pointer"></div>
+                    </div>
+                  </div>
+                </div>
+                <span class="df-range-title">RANGE</span>
+              </div>
+
+              <div class="df-bottom-corners">
+                <div class="df-power-col">
+                  <span class="silk">POWER</span>
+                  <button class="df-power-btn" id="df-power-btn" aria-label="DF2175A 电源开关" data-tip-title="DF2175A POWER 电源键" data-tip="按下开机，量程自动复位到最大档 300V 保护表头"></button>
+                  <span class="cn-callout">电源</span>
+                </div>
+
+                <div class="df-input-col">
+                  <span class="silk">INPUT</span>
+                  <div class="df-input-row">
+                    <span class="cat-tri" title="MAX 300Vrms">⚠</span>
+                    <div class="bnc-jack" data-wire-port="df" data-tip-title="DF2175A INPUT 输入端 (BNC)" data-tip="点击连接至信号源 S1 测量交流有效值 U₂"></div>
+                  </div>
+                  <span class="cn-callout">信号输入</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="df-range-meta" id="df-range-meta">量程 <strong>300V</strong> · 请读中排 0–3 刻度</div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             实验二专属配套器材：SIGLENT SDG1010 + 交直流信号源 + ZX21a电阻箱 + 电容箱
+             ================================================================ -->
+        <div class="exp2-bench-grid exp-only-2">
+          <!-- 上排：SIGLENT SDG1010 函数信号发生器 + 交直流信号源 (50Hz 标准源 Ey) -->
+          <div class="exp2-row-top">
+            <!-- 1:1 SIGLENT SDG1010 函数/任意波形信号发生器 -->
+            <div class="sdg-chassis" id="sdg-chassis">
+              <div class="sdg-header">
+                <span class="sdg-brand">SIGLENT &nbsp; SDG1010</span>
+                <span class="sdg-model">10MHz Function / Arbitrary Waveform Generator</span>
+              </div>
+
+              <div class="sdg-body">
+                <!-- 最左：USB + 电源键 -->
+                <div class="sdg-left-strip">
+                  <div class="sdg-usb" title="USB Host"></div>
+                  <button class="sdg-pwr-btn" id="sdg-power-btn" title="SDG1010 电源开关" data-tip-title="SDG1010 电源键" data-tip="开启或关闭函数信号发生器电源">⏻</button>
+                </div>
+
+                <!-- 彩屏 TFT + 右侧 5 颗软键 -->
+                <div class="sdg-screen-zone">
+                  <div class="sdg-tft off" id="sdg-tft">
+                    <div class="sdg-tft-bar">
+                      <span id="sdg-tft-mode">CH1: Sine [OFF]</span>
+                      <span>Load: Hi-Z</span>
+                    </div>
+                    <div class="sdg-tft-main">
+                      <canvas id="sdg-wave-canvas"></canvas>
+                      <div class="sdg-params-box">
+                        <div class="sdg-param-row active" id="sdg-row-freq">
+                          <span>Freq</span><strong id="sdg-val-freq">500.00 Hz</strong>
+                        </div>
+                        <div class="sdg-param-row" id="sdg-row-ampl">
+                          <span>Ampl</span><strong id="sdg-val-ampl">4.00 Vpp</strong>
+                        </div>
+                        <div class="sdg-param-row">
+                          <span>Offset</span><span>0.00 Vdc</span>
+                        </div>
+                      </div>
+                    </div>
+                    <div class="sdg-tft-footer">
+                      <span id="sdg-tft-step">步进: 10Hz</span>
+                      <span>正弦 / 频率 / 幅度</span>
+                    </div>
+                  </div>
+
+                  <div class="sdg-softkeys">
+                    <button class="sdg-softkey" data-sdg-soft="sine" title="正弦波">~</button>
+                    <button class="sdg-softkey active" data-sdg-soft="freq" title="选中频率">F</button>
+                    <button class="sdg-softkey" data-sdg-soft="ampl" title="选中幅度">A</button>
+                    <button class="sdg-softkey" data-sdg-soft="hz" title="确认单位 Hz">Hz</button>
+                    <button class="sdg-softkey" data-sdg-soft="khz" title="确认单位 kHz">k</button>
+                  </div>
+                </div>
+
+                <!-- 中间：波形功能键 + 数字键盘 + 实验常用频率一键档 -->
+                <div class="sdg-keypad-zone">
+                  <div class="sdg-func-row">
+                    <button class="sdg-key" id="sdg-btn-sine" data-tip-title="Waveforms 波形选择" data-tip="切换正弦波 Sine / 方波 Square / 三角波 Ramp">Sine ~</button>
+                    <button class="sdg-key" data-sdg-soft="freq">Freq</button>
+                    <button class="sdg-key" data-sdg-soft="ampl">Ampl</button>
+                  </div>
+
+                  <div class="sdg-numpad">
+                    <button class="sdg-key" data-sdg-num="7">7</button>
+                    <button class="sdg-key" data-sdg-num="8">8</button>
+                    <button class="sdg-key" data-sdg-num="9">9</button>
+                    <button class="sdg-key" data-sdg-num="4">4</button>
+                    <button class="sdg-key" data-sdg-num="5">5</button>
+                    <button class="sdg-key" data-sdg-num="6">6</button>
+                    <button class="sdg-key" data-sdg-num="1">1</button>
+                    <button class="sdg-key" data-sdg-num="2">2</button>
+                    <button class="sdg-key" data-sdg-num="3">3</button>
+                    <button class="sdg-key" data-sdg-num="0">0</button>
+                    <button class="sdg-key" data-sdg-num="CLR">C</button>
+                    <button class="sdg-key" data-sdg-num="OK">OK</button>
+                  </div>
+
+                  <div class="sdg-quick-freqs" id="sdg-quick-freqs">
+                    <button class="sdg-freq-chip" id="sdg-freq-25" data-sdg-freq="25">25Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-50" data-sdg-freq="50">50Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-100" data-sdg-freq="100">100Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-150" data-sdg-freq="150">150Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-200" data-sdg-freq="200">200Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-500" data-sdg-freq="500">500Hz</button>
+                    <button class="sdg-freq-chip" id="sdg-freq-1000" data-sdg-freq="1000">1kHz</button>
+                  </div>
+                </div>
+
+                <!-- 右侧：旋转编码器 + 方向键 + CH2/CH1 Output 键与 BNC -->
+                <div class="sdg-right-zone">
+                  <div class="knob-unit knob-md" id="knob-sdg-dial">
+                    <div class="knob-ring">
+                      <div class="knob-cap" data-tip-title="SDG1010 频率/幅度旋钮" data-tip="旋转微调当前选中的频率或峰峰值">
+                        <div class="knob-pointer"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="sdg-dpad">
+                    <button id="sdg-dpad-left" title="增大步进">◀</button>
+                    <button id="sdg-dpad-up" title="增加数值">▲</button>
+                    <button id="sdg-dpad-right" title="减小步进">▶</button>
+                    <button id="sdg-dpad-down" title="减小数值" style="grid-column:2;">▼</button>
+                    <button id="sdg-dpad-ok" title="确认">OK</button>
+                  </div>
+
+                  <div class="sdg-outputs-row">
+                    <div class="sdg-out-col">
+                      <button class="sdg-out-btn" disabled style="opacity:0.55;cursor:default;">CH2</button>
+                      <div class="bnc-jack" style="width:24px;height:24px;" title="CH2 / Sync"></div>
+                    </div>
+                    <div class="sdg-out-col">
+                      <button class="sdg-out-btn" id="sdg-out-ch1" data-tip-title="CH1 Output 输出开关" data-tip="按下点亮绿灯，启用 CH1 正弦波输出">Output</button>
+                      <div class="bnc-jack" style="width:24px;height:24px;" data-exp2-port="sdg-ch1" data-tip-title="SDG1010 CH1 输出端口 (BNC)" data-tip="实验二主信号源输出端"></div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 交直流信号源 (实验二中作为 50Hz 纵轴标准源 Ey) -->
+            <div class="sig-chassis">
+              <div class="sig-asset-bar">
+                <span class="asset-sticker">交直流信号源 · 50Hz 纵轴标准源 Ey</span>
+              </div>
+              <div class="sig-faceplate" style="gap:12px;padding:12px 14px 10px;">
+                <div class="sig-title-row">
+                  <span class="sig-title" style="font-size:15px;">交直流信号源</span>
+                </div>
+                <div class="sig-main-row" style="grid-template-columns:1fr 68px;gap:8px;">
+                  <div class="sig-terminals" style="gap:4px;">
+                    <div class="binding-post-unit">
+                      <span class="post-label" style="font-size:11px;">S1</span>
+                      <div class="binding-post red" style="width:28px;height:28px;" data-exp2-port="sig2-s1" data-tip-title="S1 50Hz 标准正弦波 (Ey)" data-tip="李萨如测频时接示波器 CH2(Y)"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label" style="font-size:11px;">S2</span>
+                      <div class="binding-post red" style="width:28px;height:28px;"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label" style="font-size:11px;">GND</span>
+                      <div class="binding-post black" style="width:28px;height:28px;" data-exp2-port="sig2-gnd"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label" style="font-size:11px;">S3</span>
+                      <div class="binding-post red" style="width:28px;height:28px;"></div>
+                    </div>
+                    <div class="binding-post-unit">
+                      <span class="post-label" style="font-size:11px;">S4</span>
+                      <div class="binding-post red" style="width:28px;height:28px;"></div>
+                    </div>
+                  </div>
+                  <div class="sig-power-col" style="padding-left:6px;">
+                    <div class="sig-lamp" id="sig2-power-lamp" style="width:20px;height:20px;"></div>
+                    <span class="sig-on-txt">ON</span>
+                    <button class="toggle-switch" id="sig2-power-switch" aria-label="信号源电源开关" data-tip-title="交直流信号源开关" data-tip="李萨如测频时打开以输出 50Hz 标准信号 Ey">
+                      <div class="toggle-bat"></div>
+                    </button>
+                  </div>
+                </div>
+                <div class="sig-footer-text" style="font-size:10px;">
+                  <span>苏州大学 &nbsp;东吴新技术开发公司</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 中排：1:1 ZX21a 六盘旋转式电阻箱 + 四盘旋转式电容箱 -->
+          <div class="exp2-row-rc">
+            <!-- 电阻箱 -->
+            <div class="rc-box-chassis" id="rc-r-box">
+              <div class="rc-faceplate">
+                <div class="rc-head">
+                  <span class="rc-name">ZX21a 旋转式电阻箱</span>
+                  <span class="rc-live-val" id="r-live-val">R = 0.0 Ω</span>
+                </div>
+                <div class="rc-body-r">
+                  <div class="rc-terminals-col">
+                    <div class="rc-post" data-exp2-port="r-in" title="电阻箱上接线柱 (接 C 与 CH2)"></div>
+                    <div class="rc-post" data-exp2-port="r-out" title="电阻箱下接线柱 (接地 GND)"></div>
+                  </div>
+                  <div class="r-dials-grid" id="r-dials-grid"></div>
+                </div>
+                <div class="rc-presets-row">
+                  <span style="font-size:9.5px;font-weight:700;margin-right:2px;">快捷阻值：</span>
+                  <button class="rc-preset-btn" data-r-preset="0">0Ω (演示故障)</button>
+                  <button class="rc-preset-btn" data-r-preset="200">200.0Ω</button>
+                  <button class="rc-preset-btn" data-r-preset="500">500.0Ω</button>
+                  <button class="rc-preset-btn" data-r-preset="1000">1000.0Ω</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- 电容箱 -->
+            <div class="rc-box-chassis" id="rc-c-box">
+              <div class="rc-faceplate">
+                <div class="rc-head">
+                  <span class="rc-name">十进旋转式电容箱</span>
+                  <span class="rc-live-val" id="c-live-val">C = 0.100 μF</span>
+                </div>
+                <div class="rc-body-c">
+                  <div class="rc-plaque">十进电容箱</div>
+                  <div class="c-dials-grid" id="c-dials-grid"></div>
+                  <div class="rc-c-block">
+                    <div class="rc-post" data-exp2-port="c-in" title="电容箱输入端 (接 SDG1010)"></div>
+                    <div class="rc-post" data-exp2-port="c-out" title="电容箱输出端 (接电阻箱)"></div>
+                  </div>
+                </div>
+                <div class="rc-presets-row">
+                  <span style="font-size:9.5px;font-weight:700;margin-right:2px;">快捷电容：</span>
+                  <button class="rc-preset-btn" data-c-preset="0.1">0.100 μF</button>
+                  <button class="rc-preset-btn" data-c-preset="0.5">0.500 μF（表1要求）</button>
+                  <button class="rc-preset-btn" data-c-preset="1.0">1.000 μF</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 下排：实验二桌面快捷接线 & 红切线计数辅助条 -->
+          <div class="wiring-dock">
+            <div class="wiring-dock-title">
+              <span>🔌 《示波器（二）》实验电路接线与李萨如计数辅助</span>
+              <button class="wire-chip" id="wire2-clear">拔除全部连线</button>
+            </div>
+            <div class="wiring-presets">
+              <button class="wire-chip" id="wire2-rc">RC 相位差接线（CH1=U, CH2=U_R）</button>
+              <button class="wire-chip" id="wire2-lissajous">李萨如测频接线（CH1=SDG1010, CH2=S1 50Hz）</button>
+              <button class="wire-chip" id="btn-toggle-tangents" title="在 X-Y 李萨如模式下画出红切线标出 Nx / Ny">📐 红切线计数：关</button>
+              <button class="wire-chip fault-btn" id="wire2-rc-wrong" title="演示课件注意事项3：CH1/CH2 接错导致无相位差">⚠ 演示：接错无相位差</button>
+              <button class="wire-chip fault-btn" id="wire2-fault-gnd" title="演示课件注意事项2：接地不良">⚠ 松开接地夹</button>
+            </div>
+            <div class="wire-status-line" id="wire2-status-line"></div>
+          </div>
+        </div>
+
+        <!-- ================================================================
+             动态插件实验挂载舞台 (Batch 1+: 磁滞回线 / RLC暂态 / RLC谐振 / 声速测量 … 36实验)
+             ================================================================ -->
+        <div class="plugin-stage" id="plugin-stage"></div>
+      </div>
+    </section>
+
+    <!-- 右侧：预习引导 & 实验报告数据工作台 -->
+    <aside class="sidebar">
+      <div class="sidebar-tabs">
+        <button class="sidebar-tab active" data-tab="guide" id="tab-btn-guide">
+          预习引导 <span class="tab-badge" id="guide-tab-badge">0/9</span>
+        </button>
+        <button class="sidebar-tab" data-tab="report" id="tab-btn-report">
+          数据表格
+        </button>
+        <button class="sidebar-tab" data-tab="handbook" id="tab-btn-handbook">
+          报告/思考题
+        </button>
+      </div>
+
+      <div class="sidebar-body">
+        <!-- Tab 1: 引导预习（实验一 / 实验二 / 34插件自动切换） -->
+        <div class="tab-pane active" id="pane-guide">
+          <div class="guide-full-demo-bar">
+            <span style="font-size:11.5px;color:#ffe69c;font-weight:700;">🎬 自动慢速演示全套步骤（空格暂停）</span>
+            <button class="btn btn-sm btn-amber" id="btn-guide-play-all">▶ 全程讲解</button>
+          </div>
+          <!-- 实验一：9 步引导 -->
+          <div class="exp-only-1">
+            <div class="guide-progress">
+              <div class="guide-progress-top">
+                <span>《示波器的使用（一）》操作进度</span>
+                <strong id="guide-progress-text" style="color:var(--accent-cyan);">0 / 9 步已完成</strong>
+              </div>
+              <div class="guide-progress-bar">
+                <div class="guide-progress-fill" id="guide-progress-fill"></div>
+              </div>
+            </div>
+            <div class="guide-steps" id="guide-steps-list"></div>
+          </div>
+
+          <!-- 实验二：8 步引导 -->
+          <div class="exp-only-2">
+            <div class="guide-progress">
+              <div class="guide-progress-top">
+                <span>《示波器的使用（二）》操作进度</span>
+                <strong id="guide2-progress-text" style="color:var(--accent-cyan);">0 / 8 步已完成</strong>
+              </div>
+              <div class="guide-progress-bar">
+                <div class="guide-progress-fill" id="guide2-progress-fill"></div>
+              </div>
+            </div>
+            <div class="guide-steps" id="guide2-steps-list"></div>
+          </div>
+
+          <!-- 动态插件实验引导 -->
+          <div class="plugin-only" id="plugin-guide-wrap">
+            <div class="guide-progress">
+              <div class="guide-progress-top">
+                <span id="plugin-guide-title">实验操作进度</span>
+                <strong id="plugin-guide-progress-text" style="color:var(--accent-cyan);">0 / 0</strong>
+              </div>
+              <div class="guide-progress-bar">
+                <div class="guide-progress-fill" id="plugin-guide-progress-fill"></div>
+              </div>
+            </div>
+            <div class="guide-steps" id="plugin-guide-steps"></div>
+          </div>
+        </div>
+
+        <!-- Tab 2: 实验报告数据表（实验一 / 实验二自动切换） -->
+        <div class="tab-pane" id="pane-report">
+          <!-- ===== 实验一报告表 (P26 & P31) ===== -->
+          <div class="exp-only-1">
+            <!-- 表 1 (Slide 26) -->
+            <div class="report-section">
+              <div class="report-section-title">
+                <span>表 1：波形调节参数（课件 P26）</span>
+                <button class="btn btn-sm" id="btn-fill-scales">抄录当前档位</button>
+              </div>
+              <div class="report-table-wrap">
+                <table class="suda-table">
+                  <thead>
+                    <tr>
+                      <th>电压灵敏度</th>
+                      <th>扫描时间</th>
+                      <th>触发源</th>
+                      <th>显示模式</th>
+                      <th>扫描模式</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><input class="suda-input" id="rep-vdiv" placeholder="如 2V" /></td>
+                      <td><input class="suda-input" id="rep-tdiv" placeholder="如 5ms" /></td>
+                      <td class="readonly-cell">CH1</td>
+                      <td class="readonly-cell">A</td>
+                      <td class="readonly-cell">A</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <!-- 表 2 (Slide 31) -->
+            <div class="report-section">
+              <div class="report-section-title">
+                <span>表 2：信号参数测量结果（课件 P31）</span>
+                <button class="btn btn-sm" id="btn-calc-u1">验算 U₁</button>
+              </div>
+              <div class="report-table-wrap">
+                <table class="suda-table">
+                  <thead>
+                    <tr>
+                      <th style="width:30px;">端</th>
+                      <th style="width:30px;">类</th>
+                      <th>U<sub>p-p</sub>/V</th>
+                      <th>T/ms</th>
+                      <th>f/Hz</th>
+                      <th>U<sub>1</sub>/V</th>
+                      <th>U<sub>2</sub>/V</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td class="readonly-cell">S<sub>1</sub></td>
+                      <td class="readonly-cell">AC</td>
+                      <td><input class="suda-input" id="rep-s1-vpp" placeholder="7.92" /></td>
+                      <td><input class="suda-input" id="rep-s1-t" placeholder="20.0" /></td>
+                      <td><input class="suda-input" id="rep-s1-f" placeholder="50.0" /></td>
+                      <td><input class="suda-input" id="rep-s1-u1" placeholder="计算" /></td>
+                      <td><input class="suda-input" id="rep-s1-u2" placeholder="表读" /></td>
+                    </tr>
+                    <tr>
+                      <td class="readonly-cell">S<sub>4</sub></td>
+                      <td class="readonly-cell">DC</td>
+                      <td class="slash-cell">/</td>
+                      <td class="slash-cell">/</td>
+                      <td class="slash-cell">/</td>
+                      <td><input class="suda-input" id="rep-s4-u1" placeholder="5.28" /></td>
+                      <td class="slash-cell">/</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="formula-note">
+                其中 有效值 <strong>U<sub>1</sub></strong> —— 由 U<sub>p-p</sub> 计算得到：
+                <strong>U<sub>1</sub> = U<sub>p-p</sub> / (2√2)</strong>
+              </div>
+            </div>
+
+            <div class="report-btn-row">
+              <button class="btn btn-primary" id="btn-check-report" style="flex:1;">核对实验数据</button>
+              <button class="btn" id="btn-export-report">导出记录</button>
+              <button class="btn" id="btn-clear-report">清空</button>
+            </div>
+
+            <div class="report-feedback" id="report-feedback"></div>
+          </div>
+
+          <!-- ===== 实验二报告表 (课件 P16 表 1 & P19 表 2) ===== -->
+          <div class="exp-only-2">
+            <!-- 表 1：RC 相位差 (Slide 16) -->
+            <div class="report-section">
+              <div class="report-section-title">
+                <span>表 1：RC 电路相位差（课件 P16）</span>
+                <div style="display:flex;gap:4px;">
+                  <button class="btn btn-sm" id="btn-e2-fill-rc" title="将当前 ΔT 光标读数抄入对应列">抄录当前Δt</button>
+                  <button class="btn btn-sm" id="btn-e2-calc-theory" title="自动按公式计算理论值与实验角">验算φ</button>
+                </div>
+              </div>
+              <div class="report-table-wrap">
+                <table class="suda-table suda-table-compact">
+                  <tbody>
+                    <tr>
+                      <th style="width:52px;">f / Hz</th>
+                      <td colspan="3" class="readonly-cell">500</td>
+                      <td colspan="3" class="readonly-cell">1000</td>
+                    </tr>
+                    <tr>
+                      <th>C / μF</th>
+                      <td colspan="3" class="readonly-cell">0.500</td>
+                      <td colspan="3" class="readonly-cell">0.500</td>
+                    </tr>
+                    <tr>
+                      <th>R / Ω</th>
+                      <td class="readonly-cell">200</td>
+                      <td class="readonly-cell">500</td>
+                      <td class="readonly-cell">1000</td>
+                      <td class="readonly-cell">200</td>
+                      <td class="readonly-cell">500</td>
+                      <td class="readonly-cell">1000</td>
+                    </tr>
+                    <tr>
+                      <th>T / ms</th>
+                      <td colspan="3" class="readonly-cell">2</td>
+                      <td colspan="3" class="readonly-cell">1</td>
+                    </tr>
+                    <tr>
+                      <th>Δt/ms</th>
+                      <td><input class="suda-input" id="e2-dt-0" placeholder=".403" /></td>
+                      <td><input class="suda-input" id="e2-dt-1" placeholder=".288" /></td>
+                      <td><input class="suda-input" id="e2-dt-2" placeholder=".180" /></td>
+                      <td><input class="suda-input" id="e2-dt-3" placeholder=".161" /></td>
+                      <td><input class="suda-input" id="e2-dt-4" placeholder=".090" /></td>
+                      <td><input class="suda-input" id="e2-dt-5" placeholder=".049" /></td>
+                    </tr>
+                    <tr>
+                      <th>φ<sub>实验</sub>°</th>
+                      <td><input class="suda-input" id="e2-pe-0" /></td>
+                      <td><input class="suda-input" id="e2-pe-1" /></td>
+                      <td><input class="suda-input" id="e2-pe-2" /></td>
+                      <td><input class="suda-input" id="e2-pe-3" /></td>
+                      <td><input class="suda-input" id="e2-pe-4" /></td>
+                      <td><input class="suda-input" id="e2-pe-5" /></td>
+                    </tr>
+                    <tr>
+                      <th>φ<sub>理论</sub>°</th>
+                      <td><input class="suda-input" id="e2-pt-0" /></td>
+                      <td><input class="suda-input" id="e2-pt-1" /></td>
+                      <td><input class="suda-input" id="e2-pt-2" /></td>
+                      <td><input class="suda-input" id="e2-pt-3" /></td>
+                      <td><input class="suda-input" id="e2-pt-4" /></td>
+                      <td><input class="suda-input" id="e2-pt-5" /></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="formula-note">
+                <strong>φ<sub>实验</sub> = -360°·Δt/T</strong>，<strong>φ<sub>理论</sub> = -arctg(1 / 2πfRC)</strong>
+              </div>
+            </div>
+
+            <!-- 表 2：李萨如图形测频率 (Slide 19) -->
+            <div class="report-section">
+              <div class="report-section-title">
+                <span>表 2：李萨如图形测频率（课件 P19）</span>
+              </div>
+              <div class="report-table-wrap">
+                <table class="suda-table suda-table-compact">
+                  <tbody>
+                    <tr>
+                      <th style="width:52px;">f<sub>x</sub>(Hz)</th>
+                      <td class="readonly-cell">25</td>
+                      <td class="readonly-cell">50</td>
+                      <td class="readonly-cell">100</td>
+                      <td class="readonly-cell">150</td>
+                      <td class="readonly-cell">200</td>
+                    </tr>
+                    <tr>
+                      <th>f<sub>y</sub>(Hz)</th>
+                      <td colspan="5" class="readonly-cell">50</td>
+                    </tr>
+                    <tr>
+                      <th>N<sub>x</sub></th>
+                      <td><input class="suda-input" id="e2-nx-0" placeholder="2" /></td>
+                      <td><input class="suda-input" id="e2-nx-1" placeholder="1" /></td>
+                      <td><input class="suda-input" id="e2-nx-2" placeholder="1" /></td>
+                      <td><input class="suda-input" id="e2-nx-3" placeholder="1" /></td>
+                      <td><input class="suda-input" id="e2-nx-4" placeholder="1" /></td>
+                    </tr>
+                    <tr>
+                      <th>N<sub>y</sub></th>
+                      <td><input class="suda-input" id="e2-ny-0" placeholder="1" /></td>
+                      <td><input class="suda-input" id="e2-ny-1" placeholder="1" /></td>
+                      <td><input class="suda-input" id="e2-ny-2" placeholder="2" /></td>
+                      <td><input class="suda-input" id="e2-ny-3" placeholder="3" /></td>
+                      <td><input class="suda-input" id="e2-ny-4" placeholder="4" /></td>
+                    </tr>
+                    <tr>
+                      <th>李萨如<br />图形</th>
+                      <td class="liss-thumb-cell"><canvas class="liss-thumb-canvas" id="liss-thumb-0"></canvas><button class="liss-cap-btn" data-liss-cap="0">采集</button></td>
+                      <td class="liss-thumb-cell"><canvas class="liss-thumb-canvas" id="liss-thumb-1"></canvas><button class="liss-cap-btn" data-liss-cap="1">采集</button></td>
+                      <td class="liss-thumb-cell"><canvas class="liss-thumb-canvas" id="liss-thumb-2"></canvas><button class="liss-cap-btn" data-liss-cap="2">采集</button></td>
+                      <td class="liss-thumb-cell"><canvas class="liss-thumb-canvas" id="liss-thumb-3"></canvas><button class="liss-cap-btn" data-liss-cap="3">采集</button></td>
+                      <td class="liss-thumb-cell"><canvas class="liss-thumb-canvas" id="liss-thumb-4"></canvas><button class="liss-cap-btn" data-liss-cap="4">采集</button></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+              <div class="formula-note">
+                切点测频公式：<strong>f<sub>x</sub> = f<sub>y</sub> · (N<sub>y</sub> / N<sub>x</sub>)</strong>（N<sub>x</sub> 为水平切线切点数，N<sub>y</sub> 为竖直切线切点数）
+              </div>
+            </div>
+
+            <div class="report-btn-row">
+              <button class="btn btn-primary" id="btn-e2-check" style="flex:1;">核对实验数据</button>
+              <button class="btn" id="btn-e2-export">导出记录</button>
+              <button class="btn" id="btn-e2-clear">清空</button>
+            </div>
+
+            <div class="report-feedback" id="report2-feedback"></div>
+          </div>
+
+          <!-- 动态插件实验报告工作台 -->
+          <div class="plugin-only" id="plugin-report-wrap"></div>
+        </div>
+
+        <!-- Tab 3: 实验报告抄写版 / 示例数据 / PPT思考题与答案 (全部 36 实验) -->
+        <div class="tab-pane" id="pane-handbook">
+          <div id="handbook-sidebar-wrap"></div>
+        </div>
+      </div>
+    </aside>
+  </main>
+
+  <!-- ==================== 弹窗 1：实验报告全套资料（原理步骤 · 示例数据 · 思考题与答案） ==================== -->
+  <div class="modal-backdrop" id="modal-principles">
+    <div class="modal-card" style="width:min(940px, 96vw);max-height:88vh;">
+      <div class="modal-header">
+        <h3>📖 实验报告全套资料 · 可抄写原理步骤 / 示例数据 / 思考题解析</h3>
+        <button class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <div id="handbook-modal-wrap"></div>
+        <div style="display:none;">
+          <div class="exp-only-1"></div>
+          <div class="exp-only-2"></div>
+          <div class="plugin-only" id="plugin-principles-wrap"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 2：DF2175A 表盘高清读数放大镜 ==================== -->
+  <div class="modal-backdrop" id="modal-df-zoom">
+    <div class="modal-card" style="width:min(700px, 96vw);">
+      <div class="modal-header">
+        <h3>DF2175A 有效值电压表 · 精密读数放大镜</h3>
+        <button class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <canvas class="meter-zoom-canvas" id="df-zoom-canvas"></canvas>
+        <div style="margin-top:10px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;">
+          <span id="df-zoom-info" style="font-family:var(--font-mono);color:var(--accent-cyan);font-size:12.5px;"></span>
+          <span style="font-size:12px;color:var(--text-muted);">提示：视线垂直表盘使指针与镜面像重合，读数更准确</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 3：Markdown 实验记录导出 ==================== -->
+  <div class="modal-backdrop" id="modal-export">
+    <div class="modal-card" style="width:min(640px, 95vw);">
+      <div class="modal-header">
+        <h3>导出实验预习 / 复习记录（Markdown）</h3>
+        <button class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <p style="margin-top:0;">以下内容可直接复制到你的实验报告草稿或笔记软件中：</p>
+        <textarea class="modal-code" id="export-md-text" readonly></textarea>
+        <div class="report-btn-row">
+          <button class="btn btn-primary" id="btn-copy-md">一键复制全文</button>
+          <button class="btn" data-close-modal>完成</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== 弹窗 4：36 实验分类大厅 ==================== -->
+  <div class="modal-backdrop" id="modal-catalog">
+    <div class="modal-card catalog-modal-card">
+      <div class="modal-header">
+        <div>
+          <h3 style="margin:0;">苏州大学普通物理实验 · 36 实验分类总大厅</h3>
+          <span id="catalog-ready-count" style="font-size:11.5px;color:var(--accent-cyan);"></span>
+        </div>
+        <button class="btn btn-sm" data-close-modal>关闭</button>
+      </div>
+      <div class="modal-body">
+        <div class="catalog-toolbar">
+          <div class="catalog-cats" id="catalog-cats"></div>
+          <input class="catalog-search" id="catalog-search" type="search" placeholder="搜索实验名称或仪器（如：磁滞、RLC、声速、电桥…）" />
+        </div>
+        <div class="catalog-grid" id="catalog-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 动画示范：虚拟操作指针 & 实时解说字幕 HUD -->
+  <div class="demo-cursor" id="demo-cursor" aria-hidden="true">
+    <div class="demo-cursor-ring"></div>
+    <svg class="demo-cursor-arrow" viewBox="0 0 24 24" fill="none">
+      <path d="M4 3L19 11.5L12.5 13.5L10 20L4 3Z" fill="#ffffff" stroke="#0e1720" stroke-width="2" stroke-linejoin="round"/>
+    </svg>
+    <span class="demo-cursor-dir" id="demo-cursor-dir"></span>
+  </div>
+
+  <div class="demo-hud" id="demo-hud" role="status" aria-live="polite">
+    <div class="demo-hud-top">
+      <div class="demo-hud-title">
+        <span class="demo-rec-dot"></span>
+        <span id="demo-hud-title">正在动画示范</span>
+      </div>
+      <div class="demo-hud-controls">
+        <button class="btn btn-sm" id="btn-demo-pause" title="空格键也可暂停/继续">⏸ 暂停</button>
+        <button class="btn btn-sm" id="btn-demo-speed">速度：教学(默认)</button>
+        <button class="btn btn-sm btn-amber" id="btn-demo-stop">⏹ 停止</button>
+      </div>
+    </div>
+    <div class="demo-hud-text" id="demo-hud-text"></div>
+    <div class="demo-hud-bar">
+      <div class="demo-hud-progress" id="demo-hud-progress"></div>
+    </div>
+  </div>
+
+  <!-- 浮动提示气泡 & Toast -->
+  <div class="lab-tooltip" id="lab-tooltip"></div>
+  <div class="toast" id="lab-toast"></div>
+
+  <!-- 经典顺序脚本加载：同时兼容 http://localhost 与本地直接双击 file:// 打开 -->
+  <script src="js/lab-registry.js?v=10"></script>
+  <script src="js/catalog-ui.js?v=10"></script>
+  <script src="js/components/knob.js?v=7"></script>
+  <script src="js/components/cables.js?v=7"></script>
+  <script src="js/instruments/signal-source.js?v=7"></script>
+  <script src="js/components/df2175a.js?v=7"></script>
+  <script src="js/components/analog-meter.js?v=7"></script>
+  <script src="js/instruments/sdg1010.js?v=7"></script>
+  <script src="js/instruments/rc-boxes.js?v=7"></script>
+  <script src="js/instruments/gos6031.js?v=7"></script>
+  <script src="js/experiments/osc1/demo-animator.js?v=10"></script>
+  <script src="js/experiments/osc1/guide.js?v=7"></script>
+  <script src="js/experiments/osc1/report.js?v=7"></script>
+  <script src="js/experiments/osc2/guide2.js?v=7"></script>
+  <script src="js/experiments/osc2/demo2.js?v=7"></script>
+  <script src="js/experiments/osc2/report2.js?v=7"></script>
+  <script src="js/experiments/hysteresis.js?v=7"></script>
+  <script src="js/experiments/rlc-transient.js?v=7"></script>
+  <script src="js/experiments/rlc-resonance.js?v=7"></script>
+  <script src="js/experiments/sound-speed.js?v=7"></script>
+  <script src="js/experiments/dc-bridge.js?v=8"></script>
+  <script src="js/experiments/kelvin-bridge.js?v=8"></script>
+  <script src="js/experiments/potentiometer.js?v=8"></script>
+  <script src="js/experiments/galvanometer.js?v=8"></script>
+  <script src="js/experiments/iv-curve.js?v=8"></script>
+  <script src="js/experiments/pn-junction.js?v=8"></script>
+  <script src="js/experiments/hall-effect.js?v=8"></script>
+  <script src="js/experiments/dielectric.js?v=9"></script>
+  <!-- 光学与近代物理 (7/7) -->
+  <script src="js/experiments/spectrometer.js?v=9"></script>
+  <script src="js/experiments/grating.js?v=9"></script>
+  <script src="js/experiments/michelson.js?v=9"></script>
+  <script src="js/experiments/newton-rings.js?v=9"></script>
+  <script src="js/experiments/lcd-eo.js?v=9"></script>
+  <script src="js/experiments/planck.js?v=9"></script>
+  <script src="js/experiments/millikan.js?v=9"></script>
+  <!-- 力学与声学剩余 (10/10) -->
+  <script src="js/experiments/length-measure.js?v=9"></script>
+  <script src="js/experiments/pendulum.js?v=9"></script>
+  <script src="js/experiments/torsion-pendulum.js?v=9"></script>
+  <script src="js/experiments/shm.js?v=9"></script>
+  <script src="js/experiments/pohl-resonance.js?v=9"></script>
+  <script src="js/experiments/string-vibration.js?v=9"></script>
+  <script src="js/experiments/young-modulus.js?v=9"></script>
+  <script src="js/experiments/shear-modulus.js?v=9"></script>
+  <script src="js/experiments/surface-tension.js?v=9"></script>
+  <script src="js/experiments/viscosity.js?v=9"></script>
+  <!-- 热学实验 (5/5) -->
+  <script src="js/experiments/thermal-cond.js?v=9"></script>
+  <script src="js/experiments/linear-expansion.js?v=9"></script>
+  <script src="js/experiments/gamma-air.js?v=9"></script>
+  <script src="js/experiments/thermistor.js?v=9"></script>
+  <script src="js/experiments/cooling-cp.js?v=9"></script>
+  <!-- 全部 36 项实验报告抄写版 / 示例数据 / PPT思考题与答案 -->
+  <script src="js/handbook/handbook-ui.js?v=10"></script>
+  <script src="js/handbook/data-em.js?v=10"></script>
+  <script src="js/handbook/data-optics.js?v=10"></script>
+  <script src="js/handbook/data-mechanics.js?v=10"></script>
+  <script src="js/handbook/data-thermal.js?v=10"></script>
+  <script src="js/experiments/osc1/app.js?v=10"></script>
+</body>
+</html>

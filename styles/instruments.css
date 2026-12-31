@@ -1,0 +1,610 @@
+/* ==========================================================================
+   配套仪器 1:1 实物复刻样式：
+   1. 交直流信号源（苏州大学 东吴新技术开发公司 · 深灰机壳 + 浅灰面板）
+   2. DF2175A AC MILLIVOLTMETER（竖置米色机壳 + 防视差镜面表头 + 12档环绕刻度盘）
+   ========================================================================== */
+
+.lower-instruments {
+  display: grid;
+  grid-template-columns: minmax(340px, 1.32fr) minmax(275px, 0.78fr);
+  gap: 18px;
+  align-items: start;
+  max-width: 980px;
+  width: 100%;
+  margin: 0 auto;
+}
+
+@media (max-width: 860px) {
+  .lower-instruments {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sig-column {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* ---------- 1. 交直流信号源 (1:1 东吴黑壳灰面板实物比例) ---------- */
+.sig-chassis {
+  position: relative;
+  background: linear-gradient(176deg, #52555a 0%, #3d4045 45%, #303338 100%);
+  border-radius: 10px;
+  padding: 16px 14px 14px;
+  border: 2px solid #26292d;
+  box-shadow:
+    var(--shadow-device),
+    inset 0 2px 1px rgba(255, 255, 255, 0.16),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.45);
+  user-select: none;
+}
+
+/* Top white asset sticker exactly like Slide 12 */
+.sig-asset-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+
+.asset-sticker {
+  background: linear-gradient(180deg, #fafaf7, #ecece6);
+  color: #1f2937;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 2px 9px;
+  border-radius: 2px;
+  border: 1px solid #9ca3af;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+  letter-spacing: 0.4px;
+}
+
+.sig-bench-tag {
+  font-size: 10.5px;
+  color: #cbd5e1;
+  font-family: var(--font-mono);
+}
+
+/* Recessed light-gray front faceplate */
+.sig-faceplate {
+  background: linear-gradient(180deg, #dfdfdb 0%, #d1d1cc 100%);
+  border-radius: 4px;
+  padding: 16px 18px 12px;
+  border: 3px solid #23262a;
+  box-shadow:
+    inset 0 2px 6px rgba(0, 0, 0, 0.25),
+    0 1px 0 rgba(255, 255, 255, 0.15);
+  color: #171a1e;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.sig-title-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sig-title {
+  font-size: 17px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #14171b;
+}
+
+.sig-main-row {
+  display: grid;
+  grid-template-columns: 1fr 82px;
+  gap: 14px;
+  align-items: center;
+}
+
+.sig-terminals {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 8px;
+  padding: 6px 2px 4px;
+}
+
+.binding-post-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+}
+
+.post-label {
+  font-family: "Arial", sans-serif;
+  font-size: 13px;
+  font-weight: 800;
+  color: #15181c;
+  letter-spacing: 0.3px;
+}
+
+/* Realistic hexagonal/fluted insulated binding post */
+.binding-post {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.13s, box-shadow 0.15s;
+}
+
+.binding-post.red {
+  background: radial-gradient(circle at 35% 30%, #ff7068 0%, #d82424 52%, #8e0f0f 100%);
+  border: 3px solid #6b0909;
+  box-shadow:
+    2px 4px 7px rgba(0, 0, 0, 0.38),
+    inset 0 2px 3px rgba(255, 255, 255, 0.4);
+}
+
+.binding-post.black {
+  background: radial-gradient(circle at 35% 30%, #5c6168 0%, #24272b 52%, #0b0c0e 100%);
+  border: 3px solid #060708;
+  box-shadow:
+    2px 4px 7px rgba(0, 0, 0, 0.45),
+    inset 0 2px 3px rgba(255, 255, 255, 0.22);
+}
+
+.binding-post::after {
+  content: "";
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0e0e0e 0 42%, #d9b44a 46% 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.22);
+}
+
+.binding-post:hover {
+  transform: scale(1.09);
+}
+
+.binding-post.selected-port {
+  box-shadow: 0 0 0 3px rgba(247, 192, 16, 0.7), 0 0 14px rgba(247, 192, 16, 0.8);
+}
+
+.binding-post.connected {
+  box-shadow: 0 0 0 2.5px #48e5c2, 2px 4px 7px rgba(0, 0, 0, 0.38);
+}
+
+/* Right side: Red jewel indicator lamp + ON + metallic bat-handle toggle */
+.sig-power-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding-left: 10px;
+}
+
+.sig-lamp {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #a84242 0%, #631b1b 60%, #3a0c0c 100%);
+  border: 2.5px solid #595c60;
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.55), 0 2px 3px rgba(0, 0, 0, 0.3);
+  transition: all 0.2s;
+}
+
+.sig-lamp.on {
+  background: radial-gradient(circle at 35% 30%, #ffc2bd 0%, #ff2a24 48%, #b30804 100%);
+  box-shadow: 0 0 15px rgba(255, 42, 36, 0.9), 0 0 28px rgba(255, 42, 36, 0.45);
+}
+
+.sig-on-txt {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #1c2024;
+}
+
+.toggle-switch {
+  position: relative;
+  width: 28px;
+  height: 36px;
+  border-radius: 50%;
+  border: 2px solid #6b7075;
+  background: radial-gradient(circle at 40% 35%, #e5e8eb, #9fa4aa 60%, #676c72 100%);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+}
+
+.toggle-bat {
+  width: 9px;
+  height: 22px;
+  border-radius: 4.5px;
+  background: linear-gradient(90deg, #ffffff, #adb3ba 55%, #eef1f4);
+  border: 1px solid #4d5257;
+  transform: translateY(7px) rotateX(32deg);
+  transition: transform 0.14s ease;
+  box-shadow: 0 4px 5px rgba(0, 0, 0, 0.4);
+}
+
+.toggle-switch.on .toggle-bat {
+  transform: translateY(-7px) rotateX(-32deg);
+  box-shadow: 0 -3px 5px rgba(0, 0, 0, 0.35);
+}
+
+.sig-footer-text {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  font-size: 11px;
+  font-weight: 700;
+  color: #2c3238;
+  letter-spacing: 0.8px;
+}
+
+/* Bench Accessory: Quick Wiring Strip (separated cleanly below the hardware box) */
+.wiring-dock {
+  background: rgba(24, 31, 41, 0.86);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 10px;
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wiring-dock-title {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 12px;
+  font-weight: 600;
+  color: #d4e0ee;
+}
+
+.wiring-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wire-chip {
+  font-size: 11px;
+  padding: 4px 9px;
+  border-radius: 5px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: rgba(255, 255, 255, 0.05);
+  color: #d7e3f0;
+  cursor: pointer;
+  transition: all 0.15s;
+}
+
+.wire-chip:hover {
+  background: rgba(72, 229, 194, 0.14);
+  border-color: rgba(72, 229, 194, 0.5);
+  color: #ffffff;
+}
+
+.wire-chip.active {
+  background: rgba(72, 229, 194, 0.22);
+  border-color: #48e5c2;
+  color: #e6fff9;
+  font-weight: 600;
+}
+
+.wire-chip.fault-btn {
+  border-color: rgba(247, 192, 16, 0.35);
+  color: #ffe38f;
+}
+
+.wire-status-line {
+  font-size: 11px;
+  font-family: var(--font-mono);
+  color: #93a7be;
+}
+
+/* ---------- 2. DF2175A AC MILLIVOLTMETER (1:1 竖置米白原机实物比例) ---------- */
+.df-chassis {
+  position: relative;
+  background: linear-gradient(176deg, #eae6db 0%, #dcd7c8 55%, #cec8b8 100%);
+  border-radius: 12px;
+  padding: 10px 12px 13px;
+  border: 2px solid #9d9788;
+  box-shadow:
+    var(--shadow-device),
+    inset 0 2px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -4px 7px rgba(0, 0, 0, 0.2);
+  color: #1f2224;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  user-select: none;
+}
+
+/* Top bezel molding strip */
+.df-top-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 4px 1px;
+  border-bottom: 1.5px solid #b5afa0;
+  font-family: "Arial", sans-serif;
+}
+
+.df-top-strip .df-model {
+  font-size: 12px;
+  font-weight: 900;
+  letter-spacing: 0.4px;
+  color: #202427;
+}
+
+.df-top-strip .df-sub {
+  font-size: 9.5px;
+  font-weight: 700;
+  color: #464c50;
+  letter-spacing: 0.3px;
+}
+
+/* Recessed Black Analog Meter Frame */
+.df-meter-frame {
+  position: relative;
+  background: linear-gradient(180deg, #2b2f33 0%, #1c1f22 100%);
+  border-radius: 7px;
+  padding: 8px 8px 14px;
+  box-shadow:
+    inset 0 3px 8px rgba(0, 0, 0, 0.78),
+    0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+.df-canvas-wrap {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 16 / 10.2;
+  border-radius: 4px;
+  overflow: hidden;
+  background: #faf6eb;
+  cursor: zoom-in;
+  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.32);
+}
+
+#df-meter-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* Mechanical Zero-Adjust Screw centered at bottom of black bezel */
+.df-zero-screw {
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #5b6065, #2b2f33);
+  border: 1px solid #7c8186;
+}
+.df-zero-screw::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 1.2px;
+  background: #14171a;
+}
+
+.df-zoom-badge {
+  position: absolute;
+  right: 5px;
+  bottom: 4px;
+  font-size: 9px;
+  padding: 1.5px 5px;
+  border-radius: 3px;
+  background: rgba(24, 30, 38, 0.72);
+  color: #f0f7ff;
+  pointer-events: none;
+  opacity: 0.82;
+}
+
+.df-overload-tag {
+  position: absolute;
+  left: 6px;
+  top: 5px;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+  background: rgba(220, 38, 38, 0.94);
+  color: #ffffff;
+  display: none;
+  animation: beaconPulse 1s infinite;
+}
+.df-overload-tag.visible {
+  display: inline-block;
+}
+
+/* Middle horizontal dual-row range/dB strip (authentic Slide 12 & 30 strip) */
+.df-mid-name {
+  text-align: center;
+  font-family: "Arial", sans-serif;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  color: #25292c;
+}
+
+.df-range-strip {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 1px;
+  background: #b5afa0;
+  border: 1px solid #8a8475;
+  border-radius: 3px;
+  padding: 1px;
+  font-family: var(--font-mono);
+  font-size: 7.2px;
+  text-align: center;
+}
+
+.df-range-cell {
+  padding: 1.5px 0;
+  background: #f2efe5;
+  color: #1f2326;
+  cursor: pointer;
+  line-height: 1.1;
+  transition: all 0.12s;
+}
+.df-range-cell .db-val {
+  display: block;
+  color: #c1272d;
+  font-size: 6.5px;
+}
+.df-range-cell.active {
+  background: #1c6b5e;
+  color: #ffffff;
+  font-weight: 800;
+}
+.df-range-cell.active .db-val {
+  color: #ffe382;
+}
+
+/* Lower Panel: Centered Radial 12-Stop RANGE Dial + Bottom-Left Red POWER + Bottom-Right BNC INPUT */
+.df-lower-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 2px;
+}
+
+/* Authentic Radial 12-Stop Range Dial */
+.df-radial-dial {
+  position: relative;
+  width: 174px;
+  height: 148px;
+  display: grid;
+  place-items: center;
+}
+
+.df-dial-label {
+  position: absolute;
+  font-family: "Arial", sans-serif;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #222629;
+  transform: translate(-50%, -50%);
+  cursor: pointer;
+  padding: 1px 2.5px;
+  border-radius: 3px;
+  transition: all 0.12s;
+  white-space: nowrap;
+}
+.df-dial-label:hover {
+  background: rgba(28, 138, 114, 0.2);
+  color: #0e4a3d;
+}
+.df-dial-label.active {
+  background: #1d6f63;
+  color: #ffffff;
+  box-shadow: 0 0 6px rgba(29, 111, 99, 0.45);
+}
+
+.df-range-title {
+  position: absolute;
+  bottom: 4px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.7px;
+  color: #363c3e;
+}
+
+/* Cream/beige DF2175A large rotary knob */
+.knob-df .knob-cap {
+  width: 68px;
+  height: 68px;
+  background: radial-gradient(circle at 32% 28%, #f7f4ea 0%, #dfd9c8 55%, #b8b19e 100%);
+  border: 2px solid #8c8676;
+  box-shadow:
+    3px 5px 10px rgba(0, 0, 0, 0.35),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85);
+}
+.knob-df .knob-cap::before {
+  inset: 7px;
+  background: linear-gradient(145deg, #f0ece0, #d4cebd);
+}
+.knob-df .knob-pointer {
+  top: 4px;
+  width: 3.5px;
+  height: 44%;
+  margin-left: -1.75px;
+  background: #1d2124;
+}
+
+.df-bottom-corners {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  margin-top: -12px;
+  padding: 0 4px;
+}
+
+.df-power-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.df-power-btn {
+  width: 28px;
+  height: 26px;
+  border-radius: 3px;
+  border: 2px solid #7d1515;
+  background: linear-gradient(180deg, #ef4d48 0%, #c61f1b 100%);
+  box-shadow: 0 3px 0 #6b100e, 0 4px 6px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: all 0.1s;
+}
+.df-power-btn.on {
+  transform: translateY(2px);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.45), 0 0 10px rgba(242, 85, 80, 0.65);
+  background: linear-gradient(180deg, #ff6c67 0%, #d82b27 100%);
+}
+
+.df-input-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+}
+
+.df-input-row {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.df-range-meta {
+  font-size: 10px;
+  color: #3d4347;
+  text-align: center;
+  background: rgba(0, 0, 0, 0.05);
+  border-radius: 4px;
+  padding: 3px 6px;
+}
+
+/* Zoomed Meter Modal Canvas */
+.meter-zoom-canvas {
+  width: 100%;
+  aspect-ratio: 16 / 9.2;
+  background: #faf6eb;
+  border-radius: 8px;
+  border: 3px solid #26292d;
+  display: block;
+}

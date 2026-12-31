@@ -1,0 +1,923 @@
+/* ==========================================================================
+   GW INSTEK GOS-6031 (30MHz 读出型示波器) —— 1:1 原机前面板精雕复刻样式
+   严格对照苏州大学课件第 14~19 页真机实拍比例与丝印布局
+   ========================================================================== */
+
+.osc-chassis {
+  position: relative;
+  width: 100%;
+  max-width: 980px;
+  margin: 0 auto;
+  aspect-ratio: 2.02 / 1;
+  min-height: 410px;
+  background: linear-gradient(178deg, #dedfd9 0%, #cecfca 48%, #c0c2bc 100%);
+  border-radius: 18px;
+  padding: 13px 15px 15px;
+  border: 2px solid #9ea199;
+  box-shadow:
+    var(--shadow-device),
+    inset 0 2px 2px rgba(255, 255, 255, 0.78),
+    inset 0 -4px 8px rgba(0, 0, 0, 0.22);
+  color: #25292c;
+  user-select: none;
+  font-family: "Arial", "Helvetica Neue", "Segoe UI", sans-serif;
+}
+
+/* Molded outer lip */
+.osc-chassis::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 13px;
+  border: 1.5px solid rgba(90, 94, 88, 0.35);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.6);
+  pointer-events: none;
+}
+
+.osc-inner {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  display: grid;
+  grid-template-columns: 45.2% 54.8%;
+  gap: 10px;
+}
+
+/* ---------- LEFT HALF: Molded CRT Cavity + Bottom GW INSTEK Strip ---------- */
+.osc-crt-column {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  background: linear-gradient(180deg, #c9cbc6 0%, #bcbeb8 100%);
+  border-radius: 10px;
+  padding: 8px 9px 6px;
+  border: 1.5px solid #9fa29a;
+  box-shadow:
+    inset 0 2px 5px rgba(0, 0, 0, 0.2),
+    0 1px 0 rgba(255, 255, 255, 0.55);
+}
+
+.crt-bezel {
+  position: relative;
+  flex: 1;
+  display: flex;
+  background: linear-gradient(160deg, #a7aaa4 0%, #838781 30%, #5c615d 100%);
+  border-radius: 10px;
+  padding: 9px 10px 10px;
+  box-shadow:
+    inset 0 5px 12px rgba(0, 0, 0, 0.55),
+    inset 0 -2px 4px rgba(255, 255, 255, 0.22),
+    0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.crt-screen-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  border-radius: 6px;
+  overflow: hidden;
+  background: #143f48;
+  box-shadow:
+    inset 0 0 24px rgba(0, 0, 0, 0.65),
+    0 0 0 2px #363d3d;
+  cursor: crosshair;
+}
+
+#crt-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.crt-glass-glare {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 24% 16%, rgba(255, 255, 255, 0.09), transparent 46%),
+    linear-gradient(135deg, rgba(255, 255, 255, 0.05) 0%, transparent 35%, transparent 78%, rgba(0, 0, 0, 0.24) 100%);
+}
+
+.crt-hint-overlay {
+  position: absolute;
+  right: 7px;
+  top: 5px;
+  font-size: 9.5px;
+  font-family: var(--font-ui);
+  color: rgba(165, 255, 232, 0.85);
+  background: rgba(6, 22, 26, 0.68);
+  padding: 2px 6px;
+  border-radius: 4px;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.2s;
+}
+
+.crt-screen-wrap:hover .crt-hint-overlay {
+  opacity: 1;
+}
+
+.osc-badge-strip {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: 6px;
+  padding: 4px 8px 2px;
+  border-top: 1.5px solid #90948c;
+  color: #262b2e;
+}
+
+.osc-brand-left {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+}
+
+.osc-brand-name {
+  font-weight: 900;
+  font-size: 13.5px;
+  letter-spacing: 0.2px;
+  font-family: "Arial Black", "Impact", sans-serif;
+  color: #202427;
+}
+
+.osc-brand-name .gw-mark {
+  display: inline-block;
+  padding: 0 2.5px;
+  border: 1.5px solid #202427;
+  font-size: 10.5px;
+  margin-right: 3px;
+  line-height: 1.1;
+}
+
+.osc-model {
+  font-weight: 700;
+  font-size: 12px;
+  letter-spacing: 0.5px;
+  color: #353b3f;
+}
+
+.osc-spec {
+  font-size: 8px;
+  font-weight: 700;
+  color: #464c50;
+  text-align: right;
+  line-height: 1.15;
+}
+
+/* ---------- RIGHT HALF: Unified Flat Molded Faceplate (Exact GOS-6031) ---------- */
+.osc-faceplate {
+  position: relative;
+  background: linear-gradient(180deg, #d0d2cd 0%, #c6c8c3 100%);
+  border-radius: 10px;
+  border: 1.5px solid #8a8e87;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.7),
+    inset 0 0 0 1px rgba(0, 0, 0, 0.08);
+  padding: 7px 8px 6px;
+  display: grid;
+  grid-template-columns: 12.6% 87.4%;
+  gap: 4px;
+}
+
+/* ---------- Column 1: Left Display Strip (POWER / TRACE / INTEN / FOCUS / CAL / GND) ---------- */
+.osc-display-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 3px 3px 1px;
+  border-right: 1px solid rgba(70, 75, 72, 0.3);
+}
+
+.silk-power-badge {
+  background: #4e5350;
+  color: #f3f5f3;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  padding: 1.5px 6px;
+  border-radius: 3px;
+}
+
+.power-symbols {
+  display: flex;
+  justify-content: space-between;
+  width: 34px;
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #3b403e;
+  margin-top: 2px;
+}
+
+.osc-power-btn {
+  width: 34px;
+  height: 17px;
+  border-radius: 9px;
+  border: 1.5px solid #6b706c;
+  background: linear-gradient(180deg, #eaedea 0%, #c2c6c0 100%);
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.32), inset 0 1px 1px rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.1s;
+  padding: 0;
+}
+
+.osc-power-btn.on {
+  background: linear-gradient(180deg, #b8bdb6 0%, #d2d6cf 100%);
+  box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.38), 0 0 0 1px rgba(51, 240, 121, 0.45);
+  transform: translateY(1px);
+}
+
+.osc-power-btn .led {
+  width: 10px;
+  height: 4px;
+  border-radius: 2px;
+}
+
+.trace-rot-group {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.trace-rot-screw {
+  width: 13px;
+  height: 13px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 35%, #555956, #282c2a);
+  border: 1.5px solid #7f847f;
+  position: relative;
+}
+.trace-rot-screw::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  left: 2px;
+  right: 2px;
+  height: 1.4px;
+  background: #9ea4a0;
+  transform: rotate(-28deg);
+}
+
+.cal-hole-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.cal-lug {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #181b1a 0 58%, #6d726e 62% 100%);
+  border: 1.5px solid #535854;
+  cursor: pointer;
+  position: relative;
+  display: grid;
+  place-items: center;
+  transition: box-shadow 0.15s;
+}
+.cal-lug::after {
+  content: "";
+  width: 11px;
+  height: 2.5px;
+  background: linear-gradient(90deg, #cdd2cf, #ffffff, #aeb4b0);
+  border-radius: 1px;
+}
+.cal-lug:hover, .cal-lug.connected {
+  box-shadow: 0 0 0 2px #48e5c2, 0 0 8px rgba(72, 229, 194, 0.7);
+}
+
+.gnd-jack-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.gnd-jack {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1d1413 0 36%, #995d53 40% 56%, #d8dcd8 60% 80%, #6b706c 84% 100%);
+  border: 1.5px solid #5c615d;
+  box-shadow: 0 2px 3px rgba(0, 0, 0, 0.28);
+}
+
+/* ---------- Silkscreen Typography ---------- */
+.silk {
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.15px;
+  color: #2f3437;
+  line-height: 1.1;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.silk-xs {
+  font-size: 6.5px;
+  font-weight: 700;
+  color: #3f4548;
+  line-height: 1.05;
+  text-align: center;
+}
+
+.silk-badge-dark {
+  display: inline-block;
+  background: #2e3336;
+  color: #f2f4f2;
+  font-size: 7px;
+  font-weight: 800;
+  padding: 0.5px 3.5px;
+  border-radius: 2px;
+  line-height: 1.2;
+}
+
+.silk-clickable {
+  cursor: pointer;
+  border-radius: 2px;
+  padding: 0 2px;
+  transition: background 0.12s, color 0.12s;
+}
+.silk-clickable:hover {
+  background: rgba(20, 140, 118, 0.2);
+  color: #0b4a3e;
+}
+.silk-clickable.active {
+  background: #1d8a72;
+  color: #ffffff;
+}
+
+/* Optional AR Chinese Callout Overlay (toggled from topbar!) */
+.cn-callout {
+  display: none;
+  font-family: var(--font-ui);
+  font-size: 8.5px;
+  font-weight: 700;
+  color: #fff8d6;
+  background: rgba(15, 36, 46, 0.9);
+  border: 1px solid rgba(72, 229, 194, 0.65);
+  border-radius: 3px;
+  padding: 0px 3.5px;
+  line-height: 1.25;
+  white-space: nowrap;
+  pointer-events: none;
+  margin-top: 1px;
+}
+
+body.show-cn-labels .cn-callout {
+  display: inline-block;
+}
+
+body.show-cn-labels .osc-chassis {
+  aspect-ratio: auto;
+  min-height: 465px;
+}
+
+/* ---------- Right Area: Top Deck (VARIABLE + CURSORS + TRIGGER) & Bottom Deck (VERTICAL + HORIZONTAL) ---------- */
+.osc-right-area {
+  display: grid;
+  grid-template-rows: 36.5% 63.5%;
+  gap: 5px;
+}
+
+/* --- TOP DECK --- */
+.osc-top-deck {
+  display: grid;
+  grid-template-columns: 27.5% 34.5% 38%;
+  gap: 4px;
+  align-items: stretch;
+}
+
+/* VARIABLE Block */
+.var-block {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 2px 3px 2px 2px;
+  gap: 2px;
+}
+
+.var-labels {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+}
+
+.fine-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 6.5px;
+  font-weight: 700;
+  color: #363c40;
+  cursor: pointer;
+  padding: 1px 3px;
+  border-radius: 3px;
+  border: 1px solid transparent;
+}
+.fine-pill:hover {
+  border-color: #6b726e;
+  background: rgba(255, 255, 255, 0.35);
+}
+.fine-pill.active-amber {
+  background: #f5d36c;
+  border-color: #a67400;
+  color: #3d2800;
+}
+
+/* CURSORS & SETUPS Block */
+.cursors-block {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 1px 2px;
+}
+
+.cursors-cols {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px 4px;
+  align-items: end;
+}
+
+.key-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+}
+
+.setups-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  margin-top: 1px;
+}
+
+/* TRIGGER Block (Exact hairline bracket border like Slide 14!) */
+.trig-block {
+  position: relative;
+  border: 1px solid #7b807b;
+  border-top: none;
+  border-radius: 0 0 5px 5px;
+  padding: 8px 5px 4px;
+  display: grid;
+  grid-template-columns: 52% 48%;
+  gap: 4px;
+  align-items: stretch;
+}
+
+.trig-bracket-top {
+  position: absolute;
+  top: 0;
+  left: -1px;
+  right: -1px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 7.5px;
+  font-weight: 800;
+  letter-spacing: 0.4px;
+  color: #2f3437;
+  line-height: 1;
+}
+.trig-bracket-top::before,
+.trig-bracket-top::after {
+  content: "";
+  flex: 1;
+  height: 1px;
+  background: #7b807b;
+}
+
+.trig-left-col {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3px;
+}
+
+.trig-pair-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  align-items: end;
+}
+
+.trig-right-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+}
+
+/* --- BOTTOM DECK: VERTICAL (CH1 + CH2) + HORIZONTAL --- */
+.osc-bottom-deck {
+  display: grid;
+  grid-template-columns: 65.5% 34.5%;
+  gap: 5px;
+}
+
+.vert-frame, .horiz-frame {
+  position: relative;
+  padding-top: 11px;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Signature GW Instek thick dark rounded top bracket bar */
+.section-bracket {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 10px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.section-bracket::before,
+.section-bracket::after {
+  content: "";
+  flex: 1;
+  height: 4px;
+  background: #3d4240;
+  border-radius: 2px;
+}
+
+.section-bracket span {
+  font-size: 8.5px;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+  color: #262b2d;
+}
+
+.vert-cols {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  border-left: 1px solid #8a8f8a;
+  border-right: 1px solid #8a8f8a;
+}
+
+.ch-col {
+  display: grid;
+  grid-template-columns: 35% 65%;
+  padding: 2px 4px 2px;
+  gap: 2px;
+}
+
+.ch-col.ch1-col {
+  border-right: 1px solid #8a8f8a;
+}
+
+.horiz-col {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 35% 65%;
+  padding: 2px 3px 2px;
+  gap: 2px;
+  border-left: 1px solid #8a8f8a;
+  border-right: 1px solid #8a8f8a;
+}
+
+/* Left micro-column of 4 pill buttons inside CH1 / CH2 / HORIZONTAL */
+.ch-btn-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1px 0 4px;
+}
+
+.mag-outline-box {
+  border: 1px solid #6e736f;
+  border-radius: 4px;
+  padding: 2px 3px 3px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  width: 100%;
+}
+
+/* Right knob + BNC column inside CH1 / CH2 / HORIZONTAL */
+.ch-knob-stack {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+
+.pos-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.pos-arrows-v {
+  display: flex;
+  flex-direction: column;
+  font-size: 6.5px;
+  line-height: 1.1;
+  color: #363b3e;
+}
+
+.pos-arrows-h {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 7px;
+  font-weight: 700;
+  color: #363b3e;
+}
+
+.volts-header-row {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.led-pill-row {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* Bottom BNC + CAT II warning row */
+.bnc-row {
+  width: 100%;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 2px;
+  padding-top: 2px;
+}
+
+.cat-warn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 5.8px;
+  line-height: 1.05;
+  color: #8f3a36;
+  font-weight: 700;
+  text-align: center;
+}
+
+.cat-tri {
+  font-size: 9px;
+  line-height: 1;
+  color: #7d3632;
+}
+
+/* ---------- Authentic Pill-Shaped Light-Gray Rubber Keys (GW GOS-6031) ---------- */
+.gw-pill {
+  position: relative;
+  width: 24px;
+  height: 11px;
+  border-radius: 6px;
+  border: 1px solid #6b706c;
+  background: linear-gradient(180deg, #ecefec 0%, #c8ccc6 65%, #b2b6b0 100%);
+  box-shadow:
+    0 2px 1px rgba(45, 50, 48, 0.45),
+    inset 0 1px 0.5px rgba(255, 255, 255, 0.85);
+  cursor: pointer;
+  padding: 0;
+  transition: transform 0.08s, box-shadow 0.08s, background 0.12s;
+}
+
+.gw-pill:hover {
+  background: linear-gradient(180deg, #f7f9f7 0%, #d4d8d2 100%);
+  border-color: #1c8570;
+}
+
+.gw-pill:active {
+  transform: translateY(1px);
+  box-shadow: 0 1px 1px rgba(45, 50, 48, 0.5);
+}
+
+.gw-pill.active {
+  background: linear-gradient(180deg, #d7f6e6 0%, #a5e2c4 100%);
+  border-color: #1b8055;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.25),
+    0 0 5px rgba(51, 240, 121, 0.45);
+}
+
+.gw-pill.active-amber {
+  background: linear-gradient(180deg, #fff1be 0%, #f0cb63 100%);
+  border-color: #9e6e00;
+  box-shadow:
+    inset 0 1px 2px rgba(0, 0, 0, 0.25),
+    0 0 5px rgba(245, 196, 36, 0.5);
+}
+
+/* ---------- Authentic Rectangular Instrument LEDs ---------- */
+.rect-led {
+  display: inline-block;
+  width: 12px;
+  height: 5.5px;
+  border-radius: 1.5px;
+  background: #4e5651;
+  border: 1px solid #353b37;
+  box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.5);
+  transition: all 0.14s;
+}
+
+.rect-led.sm {
+  width: 10px;
+  height: 4.5px;
+}
+
+.rect-led.on-green {
+  background: linear-gradient(180deg, #c6ff7d 0%, #6ef24e 60%, #37c724 100%);
+  border-color: #2c8f1d;
+  box-shadow: 0 0 8px rgba(110, 242, 78, 0.9), 0 0 14px rgba(110, 242, 78, 0.45);
+}
+
+.rect-led.on-amber {
+  background: linear-gradient(180deg, #ffe785 0%, #ffbe1a 100%);
+  border-color: #a67400;
+  box-shadow: 0 0 7px rgba(255, 190, 26, 0.85);
+}
+
+.dual-leds {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+}
+
+/* ---------- Authentic Cylindrical Off-White Molded Knobs ---------- */
+.knob-unit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.knob-ring {
+  position: relative;
+  display: grid;
+  place-items: center;
+}
+
+.knob-ticks {
+  position: absolute;
+  inset: -8px;
+  pointer-events: none;
+}
+
+.knob-endpoints {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  font-size: 6.5px;
+  font-weight: 700;
+  color: #363c3e;
+  margin-top: -4px;
+  padding: 0 1px;
+}
+
+.knob-cap {
+  position: relative;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 32% 28%, #f2f3ef 0%, #dadcd6 52%, #b5b8b1 84%, #8d918a 100%);
+  border: 1.5px solid #8c9089;
+  box-shadow:
+    3px 4px 7px rgba(0, 0, 0, 0.36),
+    inset 0 2px 3px rgba(255, 255, 255, 0.85),
+    inset -2px -3px 5px rgba(0, 0, 0, 0.22);
+  cursor: ns-resize;
+  transition: box-shadow 0.14s, border-color 0.14s;
+}
+
+.knob-cap:hover {
+  border-color: #16947c;
+  box-shadow:
+    2px 3px 6px rgba(0, 0, 0, 0.38),
+    0 0 0 2px rgba(72, 229, 194, 0.4);
+}
+
+.knob-cap.dragging {
+  border-color: #10b981;
+  box-shadow:
+    1px 2px 5px rgba(0, 0, 0, 0.45),
+    0 0 0 3px rgba(72, 229, 194, 0.55);
+}
+
+/* Smooth molded inner crown */
+.knob-cap::before {
+  content: "";
+  position: absolute;
+  inset: 3.5px;
+  border-radius: 50%;
+  background: linear-gradient(145deg, #eceee9 0%, #cfd2cc 100%);
+  border: 1px solid rgba(255, 255, 255, 0.55);
+}
+
+/* Subtle dark index line */
+.knob-pointer {
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 2.4px;
+  height: 36%;
+  margin-left: -1.2px;
+  border-radius: 1.5px;
+  background: #33393c;
+  z-index: 2;
+}
+
+.knob-xs .knob-cap { width: 22px; height: 22px; }
+.knob-sm .knob-cap { width: 26px; height: 26px; }
+.knob-md .knob-cap { width: 32px; height: 32px; }
+.knob-lg .knob-cap { width: 44px; height: 44px; }
+
+.knob-lg .knob-cap::before { inset: 5px; }
+.knob-lg .knob-pointer { width: 2.8px; margin-left: -1.4px; height: 38%; background: #262c2e; }
+
+/* ---------- Authentic Chrome BNC Coaxial Jack ---------- */
+.bnc-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+
+.bnc-jack {
+  position: relative;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background:
+    radial-gradient(circle at 35% 32%, #ffffff 0%, #cfd4d2 36%, #888e8b 68%, #4d5250 100%);
+  border: 2px solid #636865;
+  box-shadow:
+    2px 3px 6px rgba(0, 0, 0, 0.4),
+    inset 0 1px 2px rgba(255, 255, 255, 0.9);
+  cursor: pointer;
+  display: grid;
+  place-items: center;
+  transition: transform 0.14s, box-shadow 0.15s;
+}
+
+.bnc-jack::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #c89c40 0 24%, #ecefed 28% 58%, #343937 64% 100%);
+  border: 1.5px solid #4d5350;
+}
+
+.bnc-jack::after {
+  content: "";
+  position: absolute;
+  left: -3.5px;
+  right: -3.5px;
+  top: 50%;
+  height: 3.5px;
+  margin-top: -1.75px;
+  background: linear-gradient(90deg, #989e9b 0 3.5px, transparent 3.5px calc(100% - 3.5px), #989e9b calc(100% - 3.5px));
+  pointer-events: none;
+}
+
+.bnc-jack:hover {
+  transform: scale(1.07);
+  border-color: #10b981;
+}
+
+.bnc-jack.selected-port {
+  border-color: #f7c010;
+  box-shadow: 0 0 0 3px rgba(247, 192, 16, 0.55), 0 0 14px rgba(247, 192, 16, 0.75);
+}
+
+.bnc-jack.connected {
+  box-shadow: 0 0 0 2.5px #48e5c2, 2px 3px 6px rgba(0, 0, 0, 0.4);
+}
+
+@media (max-width: 960px) {
+  .osc-chassis {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+  .osc-inner {
+    grid-template-columns: 1fr;
+  }
+  .crt-bezel {
+    aspect-ratio: 10 / 8;
+  }
+}
